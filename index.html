@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LA MANIF — Le Jeu</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+  :root {
+    --bg: #111;
+    --paper: #f3ecd9;
+    --ink: #1a1a1a;
+    --red: #e1251b;
+    --yellow: #ffd400;
+    --blue: #1d3fbb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: var(--bg) repeating-linear-gradient(45deg, #151515 0 12px, #111 12px 24px);
+    color: var(--ink);
+    font-family: 'Space Mono', monospace;
+  }
+  .ticker {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; background: var(--red); color: #fff; overflow: hidden;
+    font-weight: 700; font-size: 14px; border-bottom: 3px solid var(--yellow);
+  }
+  .ticker .tag { background: var(--yellow); color: #000; padding: 8px 14px; font-family: 'Anton', sans-serif; letter-spacing: 1px; white-space: nowrap; z-index: 2; }
+  .ticker .track { white-space: nowrap; padding: 8px 0; animation: scroll 60s linear infinite; }
+  @keyframes scroll { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
+
+  main { max-width: 760px; margin: 32px auto; padding: 0 16px 60px; }
+  .card {
+    background: var(--paper); border: 3px solid #000; box-shadow: 8px 8px 0 var(--red);
+    padding: 28px; position: relative; animation: pop .35s ease-out;
+  }
+  @keyframes pop { from { transform: translateY(12px) rotate(-.6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  h1 { font-family: 'Anton', sans-serif; font-size: clamp(48px, 10vw, 88px); line-height: .9; margin: 0 0 8px; letter-spacing: 1px; text-transform: uppercase; }
+  h1 span { color: var(--red); }
+  h2 { font-family: 'Anton', sans-serif; font-size: 34px; margin: 0 0 12px; text-transform: uppercase; }
+  .sub { font-style: italic; margin: 0 0 24px; }
+  .disclaimer { font-size: 11px; opacity: .6; margin-top: 24px; }
+
+  .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+  .role {
+    cursor: pointer; border: 3px solid #000; background: #fff; padding: 18px; text-align: left;
+    font-family: inherit; transition: transform .1s, box-shadow .1s; box-shadow: 4px 4px 0 #000;
+  }
+  .role:hover { transform: translate(-3px, -3px) rotate(-1deg); box-shadow: 8px 8px 0 var(--red); }
+  .role .emo { font-size: 48px; display: block; }
+  .role b { font-family: 'Anton', sans-serif; font-size: 24px; display: block; text-transform: uppercase; margin: 6px 0; }
+  .role small { display: block; font-size: 12px; }
+
+  .hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+  .stat { background: #000; color: #fff; padding: 8px 10px; font-size: 12px; font-weight: 700; }
+  .bar { height: 8px; background: #333; margin-top: 6px; }
+  .bar i { display: block; height: 100%; transition: width .5s; }
+  .s-chaos i { background: var(--red); }
+  .s-dignite i { background: var(--yellow); }
+  .s-lacrymo i { background: #7fd1ff; }
+  .stat.bump { animation: bump .5s; }
+  @keyframes bump { 50% { transform: scale(1.08); background: var(--red); } }
+
+  .who { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; opacity: .7; }
+  .say {
+    background: var(--yellow); border: 2px dashed #000; padding: 12px 14px; margin-bottom: 18px;
+    font-style: italic; transform: rotate(-.5deg);
+  }
+  .text p { line-height: 1.65; margin: 0 0 14px; font-size: 15.5px; }
+  .text b { background: linear-gradient(transparent 60%, var(--yellow) 60%); }
+  .choices { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+  .choice {
+    font-family: inherit; font-size: 15px; text-align: left; cursor: pointer;
+    background: #fff; border: 3px solid #000; padding: 12px 14px; box-shadow: 4px 4px 0 #000;
+    transition: transform .08s, box-shadow .08s, background .08s;
+  }
+  .choice:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--blue); background: #fffbe6; }
+  .choice:active { transform: translate(3px, 3px); box-shadow: 0 0 0 #000; }
+  .choice .k { display: inline-block; background: #000; color: #fff; padding: 0 7px; margin-right: 10px; font-weight: 700; }
+  .choice.special { border-color: var(--red); }
+  .choice.special::after { content: ' ★ débloqué'; color: var(--red); font-size: 11px; font-weight: 700; }
+
+  .end-stamp {
+    display: inline-block; border: 4px solid var(--red); color: var(--red); padding: 4px 14px;
+    font-family: 'Anton', sans-serif; font-size: 18px; transform: rotate(-4deg); margin-bottom: 14px; letter-spacing: 2px;
+  }
+  .verdict { background: #000; color: var(--yellow); padding: 12px 14px; margin: 18px 0; font-weight: 700; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .btn {
+    font-family: 'Anton', sans-serif; font-size: 18px; letter-spacing: 1px; text-transform: uppercase;
+    background: var(--red); color: #fff; border: 3px solid #000; padding: 10px 18px; cursor: pointer; box-shadow: 4px 4px 0 #000;
+  }
+  .btn.alt { background: #fff; color: #000; }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #000; }
+  .progress { font-size: 12px; margin-top: 16px; opacity: .8; }
+  .float {
+    position: fixed; font-weight: 700; font-size: 18px; pointer-events: none; z-index: 50;
+    animation: floatUp 1.4s ease-out forwards; text-shadow: 2px 2px 0 #000; color: #fff;
+  }
+  @keyframes floatUp { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-70px); } }
+  .gallery { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .gallery span { font-size: 11px; border: 2px solid #000; padding: 2px 6px; background: #fff; }
+  .gallery span.locked { opacity: .35; background: transparent; }
+</style>
+</head>
+<body>
+<div class="ticker"><div class="tag">🔴 EN DIRECT</div><div class="track" id="ticker"></div></div>
+<main id="app"></main>
+
+<script>
+// ============================================================
+//  DONNÉES DU JEU
+// ============================================================
+const S = {};
+const sc = (id, o) => (S[id] = o);
+
+const TICKER = [
+  "Un pigeon placé en garde à vue refuse de parler sans son avocat",
+  "La Préfète de Police (une oie) appelle au calme : « HONK »",
+  "12 manifestants selon la police, 4 milliards selon les organisateurs",
+  "Une quiche végane officiellement classée « arme par destination »",
+  "Le gouvernement remplace les LBD par des LBD (Lanceurs de Babybel Défensifs)",
+  "Pénurie de merguez : la CGT dénonce une « provocation »",
+  "Hélène, envoyée spéciale de BFM, est en direct depuis 2017 et n'a pas dormi",
+  "Un CRS aurait été vu en train de parler à sa matraque. La matraque dément.",
+  "Le Ministre de l'Intérieur annonce que « tout va très bien » depuis un bunker",
+  "Le kebab « Chez Momo » reconnu zone neutre par l'ONU pour la 3e année consécutive",
+  "Un député LFI appelle à « l'insurrection citoyenne » depuis la banquette arrière de sa voiture avec chauffeur",
+  "L'AG de Tolbiac vote depuis 2018 sur la question de savoir s'il faut voter",
+  "Un tag « ACAB » mal orthographié relance le débat sur l'Éducation nationale",
+  "LFI dépose 14 000 amendements pour renommer la Préfète (une oie) « camarade oie »",
+];
+
+// ------------------------------------------------------------
+//  POLICIER — Brigadier-Chef Jean-Michel Matraque
+// ------------------------------------------------------------
+sc('p_intro', {
+  who: 'CRS 47 — Car n°3 — 06h02',
+  text: `Tu es le **Brigadier-Chef Jean-Michel Matraque**, 52 ans, CRS depuis 1997, trois divorces, un bichon qui s'appelle Kévin (aucun rapport, quoique).
+
+Il est 6h du matin dans le car. Ça sent le café froid, la testostérone et le Babybel. Didier dort, la bouche ouverte, un jambon-beurre posé sur le ventre comme une offrande.
+
+La porte s'ouvre. **Le Préfet entre. Le Préfet est une oie.** Personne n'a jamais posé de questions. Ça fait douze ans.
+
+L'oie commence le briefing. Dans ton étui, ta matraque **Gérard** vibre légèrement.`,
+  choices: [
+    { t: "Écouter attentivement le briefing de l'oie", go: 'p_briefing', fx: { dignite: 10 }, set: ['briefed'] },
+    { t: "Manger le sandwich de Didier pendant qu'il dort", go: 'p_sandwich', fx: { chaos: 10, dignite: -10 }, set: ['sandwich'] },
+    { t: "Parler à Gérard. Il a l'air tendu.", go: 'p_gerard', set: ['gerard'] },
+  ],
+});
+
+sc('p_briefing', {
+  who: 'CRS 47 — Briefing',
+  text: `Tu comprends tout. Tu parles oie couramment (stage à Toulouse, 2004, tu n'en parles jamais).
+
+« HONK. HOOONK. *cacardement prolongé*. HONK. »
+
+Traduction : *« Maintien de l'ordre. Proportionnalité. Le mot de code d'urgence aujourd'hui est **BRIOCHE**. »*
+
+Puis l'oie défèque sur la carte du parcours. Le parcours officiel passe désormais par une crotte. Personne n'ose corriger.`,
+  choices: [{ t: "Descendre du car, gonflé d'énergie républicaine", go: 'p_front' }],
+});
+
+sc('p_sandwich', {
+  who: 'CRS 47 — Crime de guerre',
+  text: `Tu dévores la moitié du jambon-beurre en trois bouchées. Didier se réveille, voit les miettes sur son gilet, comprend.
+
+Il ne dit rien. **Il pleure en silence.** Il ne te le pardonnera jamais. Tu le sais. Il le sait. L'oie le sait.
+
+Tu glisses l'autre moitié dans la poche de ton gilet tactique, entre les menottes et un Kinder Bueno de 2019.`,
+  choices: [{ t: "Descendre du car, la bouche pleine et le cœur vide", go: 'p_front' }],
+});
+
+sc('p_gerard', {
+  who: 'CRS 47 — Moment intime',
+  text: `« Gérard, mon vieux. Ça va aller aujourd'hui ? »
+
+Gérard ne répond pas. C'est une matraque.
+
+Puis, très distinctement, une voix grave sort de l'étui :
+
+**« Jean-Mi. Cette nuit j'ai rêvé que j'étais un saxophone. »**
+
+Tu décides de ne pas en parler au psy de la compagnie. Encore.`,
+  choices: [{ t: "Tapoter Gérard affectueusement et descendre du car", go: 'p_front' }],
+});
+
+sc('p_front', {
+  who: 'Place de la République — 11h32',
+  text: `Devant toi, la foule. Des ballons géants de syndicats. Une odeur de merguez si dense qu'elle a sa propre météo.
+
+Soudain, une silhouette noire surgit : **un casseur**. Cagoule, k-way, et un tote bag *« Sauvons les abeilles »*.
+
+Il brandit un projectile. C'est une quiche. **Une quiche lorraine végane.**
+
+« MORT AU CAPITAL ! ET AUX ŒUFS ! »
+
+Elle s'écrase sur ta visière. Ça sent le tofu fumé. C'est une déclaration de guerre.`,
+  choices: [
+    { t: "Matraquer ce petit con", go: s => (s.f.gerard ? 'p_gerard_refuse' : 'p_matraque') },
+    { t: "Dégoupiller une grenade lacrymo", go: 'p_lacrymo', fx: { chaos: 15 } },
+    { t: "Ne rien faire. Absolument rien. Comme un pigeon zen.", go: 'p_rien', fx: { dignite: 5 } },
+    { t: "Lui offrir la moitié du sandwich volé", if: s => s.f.sandwich, go: 'p_sandwich_offer' },
+  ],
+});
+
+sc('p_gerard_refuse', {
+  who: 'Place de la République — Crise',
+  text: `Tu lèves Gérard. Gérard se raidit dans ta main.
+
+**« Non, Jean-Mi. Pas comme ça. Il a un tote bag sur les abeilles, putain. LES ABEILLES. »**
+
+Tu restes figé, bras en l'air, comme une statue grecque ratée. Le casseur te regarde. Tu le regardes. Un pigeon vous regarde tous les deux. Une caméra de BFM aussi.`,
+  choices: [
+    { t: "Forcer Gérard. C'est toi le patron.", go: 'p_matraque_force', fx: { dignite: -20, chaos: 10 }, set: ['bfm'] },
+    { t: "Écouter Gérard. Il a toujours été le plus sage de vous deux.", go: 'p_rien', set: ['bfm'], fx: { dignite: 10 } },
+  ],
+});
+
+sc('p_matraque', {
+  who: 'Place de la République — Action',
+  text: `Tu armes ton bras. Toute ta carrière se concentre dans ce geste : 27 ans de stages, de cars, de sandwichs volés.
+
+Tu frappes.
+
+Le casseur esquive avec une grâce de danseuse étoile (8 ans de classique, sa mère insistait). **Gérard finit sa course dans la caméra de BFM TV.** En direct. Devant 2,4 millions de téléspectateurs.
+
+Hélène, la journaliste, hurle : « On vient de recevoir un coup de matraque en direct, c'est inédit, on va débattre de ça avec nos 14 experts ! »`,
+  choices: [
+    { t: "Faire un petit coucou à la caméra", go: 'p_charge', set: ['viral', 'bfm'], fx: { chaos: 15 } },
+    { t: "Affirmer que c'est la caméra qui t'a agressé", go: 'p_charge', set: ['bfm'], fx: { chaos: 10, dignite: -20 },
+      say: "Hélène : « La caméra serait donc à l'origine de l'agression, on attend la version de la caméra. » Le caméraman est placé en garde à vue. La caméra aussi." },
+  ],
+});
+
+sc('p_matraque_force', {
+  who: 'Place de la République — Trahison',
+  text: `Tu forces. Gérard hurle. Le casseur hurle. Tu hurles. Le pigeon s'en va, déçu par l'humanité.
+
+Tu frappes... **une borne Vélib'.** Elle se met à sonner. Un vélo se détache, roule tout seul et disparaît dans la foule, libre, comme un cheval sauvage dans un western.
+
+Gérard ne te parle plus. Il fait la gueule. Une matraque qui fait la gueule, c'est lourd. Littéralement.`,
+  choices: [{ t: "Continuer ta journée avec une matraque qui boude", go: 'p_charge', set: ['gerard_angry'] }],
+});
+
+sc('p_lacrymo', {
+  who: 'Place de la République — Chimie',
+  text: `Tu dégoupilles. Tu lances. C'est beau, une parabole.
+
+Puis le vent tourne. Évidemment que le vent tourne. Le nuage revient **pile** sur ta section.
+
+Mais quelque chose cloche : ça sent la lavande. Suite aux coupes budgétaires, le ministère a remplacé les lacrymos par des **diffuseurs Air Wick « Brise de Provence »**.
+
+Toute ta compagnie se met à pleurer. Pas à cause du gaz. À cause des souvenirs. Didier parle de son père. Le commandant avoue qu'il voulait être fleuriste.`,
+  choices: [
+    { t: "Pleurer aussi. Tu l'as bien mérité.", go: 'p_charge', set: ['emotional'], fx: { lacrymo: 40, dignite: -5 } },
+    { t: "En lancer une deuxième pour « équilibrer »", go: 'p_charge', set: ['emotional'], fx: { lacrymo: 70, chaos: 15 },
+      say: "Tu équilibres. Ça n'équilibre rien. Tes poumons sont désormais une Yankee Candle." },
+  ],
+});
+
+sc('p_rien', {
+  who: 'Place de la République — Zen',
+  text: `Tu ne fais rien. **Absolument rien.**
+
+Le casseur attend un coup qui ne vient pas. Il est désemparé. Toute sa construction idéologique s'effondre.
+
+« Mais... tu dois me taper. C'est le contrat social, mec. J'ai lu Foucault exprès. »
+
+Il s'assoit à côté de toi sur le trottoir. Il s'appelle **Kévin**. 22 ans, master de philo, sa mère pense qu'il est à la BU.`,
+  choices: [
+    { t: "Parler de Foucault avec lui", go: 'p_charge', set: ['kevin_friend'], fx: { dignite: 10 },
+      say: "Vous parlez de Foucault 40 minutes. Tu n'as rien compris, mais tu hoches la tête avec une intensité qui impressionne Kévin." },
+    { t: "Lui demander la recette de la quiche", go: 'p_charge', set: ['kevin_friend'], fx: { chaos: -5 },
+      say: "« Tofu soyeux, levure maltée, et la haine de l'État. » Tu notes. Ta mère va adorer." },
+  ],
+});
+
+sc('p_sandwich_offer', {
+  who: 'Place de la République — Diplomatie porcine',
+  text: `Tu tends la moitié du jambon-beurre au casseur.
+
+« Je suis végan. »
+
+Silence.
+
+« ...Mais c'est du jambon volé à un flic, donc c'est de l'expropriation. Ça compte pas. »
+
+Il mange. Il pleure. « C'est le meilleur truc que j'ai mangé depuis 2021. » Il s'appelle **Kévin**. Vous êtes désormais liés par le porc.`,
+  choices: [{ t: "Lui taper dans le dos (pas avec Gérard)", go: 'p_charge', set: ['kevin_friend'], fx: { dignite: 10 } }],
+});
+
+sc('p_charge', {
+  who: 'Boulevard Voltaire — 13h04',
+  text: s => `Le talkie grésille. Le commandant ${s.f.emotional ? '(qui sent encore la lavande et renifle)' : ''} ordonne :
+
+**« À TOUTES LES UNITÉS : CHARGEZ ! CHARGEZ COMME SI C'ÉTAIT VOTRE ANNIVERSAIRE ! »**
+
+Devant toi, la foule. Et au milieu, une mamie de 74 ans avec un déambulateur couvert de stickers *« ANTIFA DEPUIS 1968 »*. Elle s'appelle **Josiane**. Elle te fixe. Elle a l'air d'avoir gagné des guerres.${s.f.bfm ? '\n\nQuelque part, Hélène de BFM te filme en gros plan. Elle zoome sur tes narines.' : ''}`,
+  choices: [
+    { t: "Charger normalement, comme à l'entraînement", go: 'p_josiane', fx: { chaos: 10 } },
+    { t: "Hurler le mot de code : « BRIOCHE ! »", if: s => s.f.briefed, go: 'p_brioche' },
+    { t: "Prendre le mégaphone et raconter ton enfance", if: s => s.f.emotional, go: 'p_enfance' },
+    { t: "Déserter. Aller manger un kebab avec Kévin.", if: s => s.f.kevin_friend, go: 'p_kebab' },
+    { t: "Faire une danse TikTok avec ton bouclier", if: s => s.f.viral, go: 'p_tiktok' },
+    { t: "Supplier Gérard de te pardonner, à genoux", if: s => s.f.gerard_angry, go: 'p_gerard_pardon' },
+    { t: "Interpeller le député LFI qui fait un live Twitch sur un camion", go: 'p_depute' },
+  ],
+});
+
+sc('p_depute', {
+  who: 'Boulevard Voltaire — Immunité parlementaire',
+  text: `Sur le toit d'un camion sono, un député insoumis en écharpe tricolore hurle dans un micro-cravate, en live sur Twitch (14 000 viewers, 3 000 qui spamment « 🔥🔥🔥 »).
+
+Tu montes sur le camion. Tu poses la main sur son épaule.
+
+Il se retourne lentement, te regarde droit dans les yeux et crie : **« JE SUIS LA RÉPUBLIQUE ! MA PERSONNE EST SACRÉE ! »**
+
+Puis il crie la même chose une deuxième fois, au cas où le chat aurait raté le clip. Gérard chuchote : « Jean-Mi, il a l'immunité. Et il a un ring light. »`,
+  choices: [
+    { t: "L'interpeller quand même. La loi est la même pour tous.", go: 'e_depute_tweet', fx: { chaos: 20 } },
+    { t: "Lui demander un selfie pour ta belle-sœur qui l'adore", go: 'e_depute_garde', fx: { dignite: -15 } },
+  ],
+});
+
+sc('p_josiane', {
+  who: 'Boulevard Voltaire — Le choc',
+  text: `Tu charges. Josiane ne bouge pas.
+
+Elle lève son déambulateur au-dessus de sa tête comme Moïse les Tables de la Loi.
+
+**« J'AI FAIT MAI 68, MON PETIT. DES CRS COMME TOI, J'EN MANGEAIS AU PETIT-DÉJ AVEC DU BEURRE SALÉ. »**
+
+Coup de déambulateur. Tu vois des étoiles. Puis le visage de ta mère. Puis celui de l'oie.`,
+  choices: [
+    { t: "Riposter. Ta fierté est en jeu.", go: s => (s.f.gerard_angry ? 'e_gerard' : 'e_josiane'), fx: { dignite: -20 } },
+    { t: "Te rendre et lui demander de t'adopter", go: 'e_adopt' },
+  ],
+});
+
+sc('p_brioche', {
+  who: 'Boulevard Voltaire — Malentendu',
+  text: `Tu hurles : **« BRIOCHE ! »**
+
+Toute ta compagnie se fige. Puis, comme un seul homme, elle fait demi-tour et s'enfuit en courant.
+
+Tu avais mal traduit. *BRIOCHE* ne voulait pas dire « chargez ». Ça voulait dire **« retraite générale, l'oie a faim »**.
+
+Tu es seul. Face à 40 000 manifestants. Ils te regardent. Tu les regardes. Une voix dans la foule : « ...Il est tout seul, le pauvre. »`,
+  choices: [
+    { t: "Charger seul. Pour l'honneur.", go: 'e_hero' },
+    { t: "Te glisser dans le cortège l'air de rien", go: 'e_infiltre' },
+  ],
+});
+
+sc('p_enfance', {
+  who: 'Boulevard Voltaire — Mégaphone',
+  text: `Tu saisis le mégaphone. Ta voix tremble.
+
+« Quand j'avais 7 ans... mon père m'a offert un hamster. Il s'appelait **Commissaire**. Il est mort dans le lave-linge. Programme laine. »
+
+La foule se tait. 40 000 personnes. Silence. Josiane lâche son déambulateur. Kévin, perché sur un abribus, pose sa quiche.
+
+Quelqu'un sanglote : « COMMISSAIRE ! »
+
+Puis 40 000 voix : **« COM-MIS-SAIRE ! COM-MIS-SAIRE ! »**`,
+  choices: [
+    { t: "Continuer le discours. Tu tiens quelque chose.", go: 'e_president' },
+    { t: "Lâcher le mégaphone et ouvrir les bras", go: 'e_calin' },
+  ],
+});
+
+sc('p_kebab', {
+  who: 'Chez Momo — Zone neutre ONU',
+  text: `Tu poses ton bouclier. Tu enlèves ton casque. Kévin enlève sa cagoule.
+
+Vous marchez côte à côte jusqu'au kebab **« Chez Momo »**, reconnu zone neutre par l'ONU depuis les manifs de 2016. Momo vous sert sans poser de questions. Il en a vu d'autres.
+
+« Salade tomate oignon ? »
+
+« Salade, tomate, oignon et abolition de l'État », répond Kévin.
+
+« Sauce ? »`,
+  choices: [
+    { t: "Samouraï", go: 'e_kebab' },
+    { t: "Blanche. Comme le drapeau de la reddition.", go: 'e_kebab' },
+  ],
+});
+
+sc('p_tiktok', {
+  who: 'Boulevard Voltaire — Contenu',
+  text: `Tu poses ton bouclier, tu cales Gérard sous ton bras et tu lances la **Macarena, version tactique**.
+
+Hélène de BFM filme. 12 millions de vues en 4 minutes. Les manifestants dansent. Les casseurs dansent. Josiane danse avec son déambulateur. **L'oie danse (mal).**
+
+Ton téléphone vibre sans arrêt. Ce sont des marques.`,
+  choices: [{ t: "Répondre aux marques", go: 'e_viral' }],
+});
+
+sc('p_gerard_pardon', {
+  who: 'Boulevard Voltaire — Thérapie de couple',
+  text: `Tu t'agenouilles en pleine charge.
+
+« Gérard. Je suis désolé pour le Vélib'. »
+
+Gérard soupire. **« Jean-Mi... c'est pas le Vélib'. C'est 27 ans. 27 ans que tu me tapes sur des gens. Moi je voulais être un saxophone. »**
+
+Autour de vous, la charge continue. Des gens courent, des fumigènes, des cris. Tu ne vois rien. Tu ne vois que Gérard.`,
+  choices: [
+    { t: "Lui promettre un saxophone", go: 'e_gerard_free' },
+    { t: "Lui dire que c'est trop tard", go: 'e_gerard' },
+  ],
+});
+
+// ------------------------------------------------------------
+//  MANIFESTANT·E — Camille
+// ------------------------------------------------------------
+sc('m_intro', {
+  who: 'Montreuil — Cuisine — 09h00',
+  text: `Tu es **Camille**, 34 ans, intermittent·e du spectacle, propriétaire d'un keffieh, d'un vélo-cargo et d'une colère sourde contre « la réforme ».
+
+Laquelle ? Tu ne sais plus. Il y en a eu tellement.
+
+Devant toi : un carton Ikea et un feutre qui marche à moitié. Il te faut une pancarte. Ce choix va te définir pour toujours.`,
+  choices: [
+    { t: "« NON. » Juste non. Sobre. Universel.", go: 'm_cortege', set: ['sign_non'], fx: { dignite: 10 } },
+    { t: "« L'ÉTAT C'EST CACA »", go: 'm_cortege', set: ['sign_caca'], fx: { chaos: 10, dignite: -5 } },
+    { t: "« JE SUIS VENU·E POUR LES MERGUEZ »", go: 'm_cortege', set: ['sign_merguez'] },
+  ],
+});
+
+sc('m_cortege', {
+  who: 'Cortège — 11h15',
+  text: s => `Le cortège. Un serpent humain de 3 km. Un camion de la CGT crache du Téléphone à 120 décibels. Un ballon géant en forme de smicard se dégonfle tristement.
+
+${s.f.sign_non ? "Ta pancarte « NON » cartonne. Un monsieur te demande « non à quoi ? ». Tu réponds « à tout ». Il pleure, ému." : ''}${s.f.sign_caca ? "Ta pancarte « L'ÉTAT C'EST CACA » est reprise en chœur par une classe de CM2 en sortie scolaire. Leur institutrice te fixe avec une haine pure." : ''}${s.f.sign_merguez ? "Ta pancarte attire des regards respectueux. Enfin quelqu'un d'honnête dans ce cortège." : ''}
+
+Un jeune en k-way avec un tote bag *« Sauvons les abeilles »* te bouscule en criant : « Vous savez où sont les VRAIS ? » Puis il disparaît.`,
+  choices: [
+    { t: "Te ruer sur le stand merguez", go: 'm_merguez' },
+    { t: "Suivre le groupe tout en noir là-bas, ils ont l'air motivés", go: 'm_blackbloc', fx: { chaos: 5 } },
+    { t: "Monter sur un banc et lancer un slogan historique", go: 'm_slogan' },
+    { t: "Rejoindre le carré LFI, là où il y a les drapeaux et le camion sono", go: 'm_lfi' },
+  ],
+});
+
+sc('m_lfi', {
+  who: 'Carré insoumis — 12h30',
+  text: `Le carré LFI. Un camion sono, des drapeaux, et un député en écharpe tricolore qui harangue la foule depuis le toit, en live Twitch.
+
+« CAMARADES ! NOUS SOMMES LE PEUPLE ! » (Il dit « nous sommes le peuple » 41 fois en 6 minutes. Quelqu'un compte.)
+
+À côté de toi, **Alix**, cheveux bleus, tote bag, gourde couverte de stickers « ACAB » et « Lait d'avoine ou rien ». Alix te tend un tract de 14 pages en police 8.
+
+« On fait une AG improvisée pour décider de la stratégie. Tu viens ? Faut juste qu'on vote d'abord sur l'ordre du jour. Et sur le mode de scrutin. Et sur la légitimité du vote. »`,
+  choices: [
+    { t: "Suivre Alix à l'AG", go: 'm_ag' },
+    { t: "Faire un selfie avec le député pour ta mère", go: 'm_lacry', fx: { dignite: -10 },
+      say: "Le député te prend par l'épaule, fait le selfie, puis le poste lui-même sur X avec la légende « Le peuple est avec moi ». Tu as 40 000 likes et 12 000 insultes. Ta mère ne sait pas se servir de X." },
+    { t: "Lui crier « ET LE 49.3, ÇA VA ? » pour voir ce qui se passe", go: 'm_lacry', fx: { chaos: 15 },
+      say: "Le député entend « 49.3 », entre en transe et fait un discours de 52 minutes sans respirer. Trois militants s'évanouissent. Tu en profites pour partir." },
+  ],
+});
+
+sc('m_ag', {
+  who: 'Assemblée Générale — Sous un abribus',
+  text: `L'AG commence. 23 personnes sous un abribus.
+
+Première motion : *« Faut-il voter à main levée ? »* Débat : 45 minutes. Alix rappelle que la main levée est « validiste ». Un mec en keffieh propose de voter par claquements de doigts. Un autre dit que les claquements de doigts sont « une appropriation de la culture beatnik ».
+
+Deuxième motion : *« Peut-on dire ACAB devant le CRS qui nous écoute ? »* Le CRS en question s'appelle Jean-Michel, il est juste derrière, il prend des notes. Sa matraque lève la main.
+
+Il est 14h. Vous n'avez rien décidé. Au loin, la manif continue sans vous.`,
+  choices: [
+    { t: "Proposer une motion pour arrêter l'AG", go: 'e_ag' },
+    { t: "Partir discrètement rejoindre la vraie manif", go: 'm_lacry', fx: { dignite: 5 },
+      say: "Alix te traite de « social-traître ». Tu ne sais pas ce que ça veut dire. Alix non plus, mais c'est dans son tract." },
+  ],
+});
+
+sc('m_merguez', {
+  who: 'Stand merguez — Le sanctuaire',
+  text: `Le stand est tenu par **Jean-Pierre**, 61 ans, militant depuis l'invention du feu. Sa moustache a survécu à quatre gouvernements de gauche.
+
+« Combien ? »
+
+Tu as faim. Tu as tellement faim.`,
+  choices: [
+    { t: "Une. Raisonnable.", go: 'm_lacry', fx: { dignite: 5 } },
+    { t: "Sept. Dans le même pain.", go: 'm_lacry', set: ['merguez7'], fx: { chaos: 10, dignite: -10 },
+      say: "Jean-Pierre te regarde longuement. « T'es sûr·e ? » Tu es sûr·e. Le pain fait 80 cm. Les gens s'écartent sur ton passage." },
+    { t: "Lui montrer ta pancarte, solennellement", if: s => s.f.sign_merguez, go: 'm_lacry', set: ['sacred'],
+      say: "Jean-Pierre lit ta pancarte. Une larme roule dans sa moustache. « Enfin. » Il ouvre un coffret en velours et te remet **la Merguez Sacrée**, qu'il garde depuis les grèves de 1995. Elle est encore tiède." },
+  ],
+});
+
+sc('m_blackbloc', {
+  who: 'Ruelle — Mystère',
+  text: `Tu suis le groupe vêtu de noir. Ils marchent vite. Ils ont des sacs. Tu te sens rebelle, dangereux·se, vivant·e.
+
+Arrivés dans une ruelle, ils ouvrent leurs sacs et sortent... **des partitions**.
+
+C'est la **chorale gothique de Saint-Denis**. Ils répètent le Requiem de Mozart pour un enterrement de vie de garçon. Le chef de chœur te tend une robe noire. Et un pavé, « pour le rythme ».`,
+  choices: [
+    { t: "Chanter. Tu as toujours su que tu étais soprano.", go: 'm_lacry', set: ['choir'], fx: { dignite: 10 } },
+    { t: "Prendre le pavé et repartir, mystérieusement", go: 'm_lacry', set: ['pave'], fx: { chaos: 10 } },
+  ],
+});
+
+sc('m_slogan', {
+  who: 'Sur un banc — Moment historique',
+  text: `Tu grimpes sur un banc. 200 personnes se retournent. Tu prends ta respiration. Tout ta vie t'a menée ici.
+
+Tu cries :`,
+  choices: [
+    { t: "« ON EST LÀ ! MÊME SI VOUS LE VOULEZ PAS, ON EST LÀ ! »", go: 'm_lacry', fx: { dignite: 10 },
+      say: "Tout le monde reprend. Frissons. Au loin, un CRS tape du pied en rythme. Il connaît l'air. Il a honte." },
+    { t: "« LES PIGEONS AVEC NOUS ! »", go: 'm_lacry', set: ['pigeons'],
+      say: "Silence gêné. Puis, du ciel, **3 000 pigeons** descendent et se rangent derrière toi en formation. Tu as désormais une armée." },
+    { t: "« RENDEZ-NOUS L'ARGENT DU BEURRE, ET LE BEURRE ! »", go: 'm_lacry', fx: { chaos: 10, dignite: -5 },
+      say: "Personne ne comprend. Un agriculteur breton te serre la main en pleurant. Tu as créé un mouvement sans le vouloir." },
+  ],
+});
+
+sc('m_lacry', {
+  who: 'Boulevard Voltaire — 14h12',
+  text: `Soudain : *ploc*. Puis *pschhhh*.
+
+Une grenade lacrymo roule à tes pieds en tournoyant comme une toupie maléfique. Le nuage monte. Ça pique. **Ça pique comme si un cactus te faisait un bisou dans les yeux.**
+
+Autour de toi, c'est la débandade. Un street-medic crie « SÉRUM PHY ! » en jetant des dosettes comme des bonbons au carnaval.`,
+  enterFx: { lacrymo: 30 },
+  choices: [
+    { t: "Sérum phy dans les yeux, comme un·e pro", go: 'm_nasse', fx: { dignite: 5, lacrymo: -10 } },
+    { t: "Te frotter un citron sur le visage (conseil de ton oncle)", go: 'm_nasse', fx: { lacrymo: 20 },
+      say: "Le citron n'a jamais marché. Ton oncle est un menteur. Tu pleures du jus de citron. Tu sens la tarte." },
+    { t: "Renvoyer la grenade d'un coup de pied", go: 'm_nasse', fx: { chaos: 15 },
+      say: "Tu shootes. **Lucarne.** La grenade atterrit dans le car de CRS n°3, où un certain Didier dormait. Les ultras du PSG présents dans le cortège entonnent un chant à ta gloire." },
+    { t: "Lancer le pavé de la chorale", if: s => s.f.pave, go: 'm_nasse', fx: { dignite: -10 },
+      say: "Le pavé s'envole... et retombe sur ton pied. C'était un pavé en mousse, pour la mise en scène. Tu as mal quand même, par principe." },
+    { t: "« PIGEONS ! À L'ATTAQUE ! »", if: s => s.f.pigeons, go: 'm_pigeons' },
+    { t: "Faire le mort", go: 'm_nasse', fx: { lacrymo: 25 },
+      say: "Tu fais le mort si bien qu'un street-medic te déclare décédé·e, puis ressuscité·e, puis te facture 12 €." },
+  ],
+});
+
+sc('m_pigeons', {
+  who: 'Boulevard Voltaire — Guerre aérienne',
+  text: `3 000 pigeons fondent sur la ligne de CRS.
+
+Ils ne font pas de dégâts. **Ils font caca.** Beaucoup. De façon coordonnée. Sur les boucliers, ça forme le mot « NON ».
+
+La ligne recule. Depuis son balcon, la Préfète de Police (une oie) observe ses lointains cousins avec un mélange de fierté et de haine.`,
+  choices: [
+    { t: "Te proclamer souverain·e des pigeons", go: 'e_pigeon', fx: { chaos: 20 } },
+    { t: "Rendre leur liberté aux pigeons", go: 'm_nasse', fx: { dignite: 15 },
+      say: "Les pigeons repartent. L'un d'eux reste un instant sur ton épaule. Il t'a compris·e. Puis il te chie dessus. Pour la route." },
+  ],
+});
+
+sc('m_nasse', {
+  who: 'Place de la Nation — 15h30 — NASSE',
+  text: `Tu es **nassé·e**. 400 personnes coincées entre deux rangées de CRS depuis deux heures. Pas de toilettes. Une odeur de merguez digérée.
+
+En face de toi, un CRS de 52 ans dont la matraque semble... te faire un clin d'œil ? Son badge : **« J-M. MATRAQUE »**.
+
+À côté de toi, une mamie au déambulateur couvert de stickers. **Josiane**, 74 ans. Elle te glisse :
+
+« Je vais tous les défoncer. Tu me suis ? »`,
+  choices: [
+    { t: "Négocier avec le CRS", go: 'm_nego' },
+    { t: "Suivre Josiane à l'assaut", go: 'e_josiane_war', fx: { chaos: 20 } },
+    { t: "Lancer une chenille (la danse)", go: 'e_chenille' },
+    { t: "Laisser parler les 7 merguez", if: s => s.f.merguez7, go: 'e_merguez' },
+    { t: "Entonner le Requiem avec la chorale", if: s => s.f.choir, go: 'e_requiem' },
+    { t: "Brandir la Merguez Sacrée", if: s => s.f.sacred, go: 'e_sacred' },
+  ],
+});
+
+sc('m_nego', {
+  who: 'Place de la Nation — Négociation',
+  text: `« Bonjour monsieur l'agent. Je voudrais juste aller faire pipi. »
+
+Le CRS te regarde longuement. Il chuchote quelque chose à sa matraque. **La matraque chuchote quelque chose en retour.** Tu n'as rien vu. Tu n'as RIEN vu.
+
+« Gérard dit que c'est d'accord si tu réponds à une énigme. »
+
+« Qu'est-ce qui porte un casque, un bouclier, et pleure quand ça sent la lavande ? »`,
+  choices: [
+    { t: "« Les CRS. »", go: 'e_pipi' },
+    { t: "« Ma famille à Noël. »", go: 'e_gav' },
+    { t: "« Toi, Jean-Michel. Toi. »", go: 'e_psy' },
+  ],
+});
+
+// ------------------------------------------------------------
+//  CASSEUR — Kévin
+// ------------------------------------------------------------
+sc('c_intro', {
+  who: 'Vincennes — Chambre d\'ado — 10h00',
+  text: `Tu es **Kévin**, 22 ans, master 2 de philosophie (mémoire : *« Le pavé comme acte de langage chez Deleuze »*), végan, black bloc depuis trois semaines.
+
+Ta mère croit que tu es à la BU. Il y a un poster de Che Guevara au-dessus de ta peluche Pikachu.
+
+Dans ton sac : une cagoule, une quiche lorraine végane (arme ou goûter, à voir) et un marteau brise-vitre volé dans un bus. Il te manque juste la tenue.`,
+  choices: [
+    { t: "Le k-way noir. Classique, intemporel.", go: 'c_target', set: ['kway'] },
+    { t: "Le costume du mariage de ta cousine (noir, satiné, nœud pap)", go: 'c_target', set: ['costume'], fx: { dignite: 10 } },
+    { t: "Un déguisement de Dark Vador (c'est noir, ça compte)", go: 'c_target', set: ['vador'], fx: { chaos: 10, dignite: -10 } },
+  ],
+});
+
+sc('c_target', {
+  who: 'Cortège de tête — 11h40',
+  text: s => `Tu rejoins le cortège de tête. Ton groupe : deux étudiants en socio, Bastien (son père est notaire, il en souffre), **Alix** (cheveux bleus, bombe de peinture, a écrit « ACAB » sur absolument tout, y compris sa propre gourde) et un flic infiltré tellement évident qu'il porte une casquette « POLICE » à l'envers.
+
+${s.f.vador ? 'Tout le monde te regarde. Un enfant te demande un autographe. Bastien chuchote : « Mec, sérieux ? »' : ''}${s.f.costume ? "Bastien : « T'es venu en smoking ? » Toi : « La révolution est un événement. On s'habille. »" : ''}${s.f.kway ? 'Tu te fonds parfaitement dans le groupe. Tellement que personne ne sait qui est qui. Bastien appelle tout le monde « Kévin ».' : ''}
+
+Il faut choisir une cible. Le groupe vote. Tu as la voix décisive.`,
+  choices: [
+    { t: "La banque « Crédit Populaire Agricole Générale de France »", go: 'c_banque' },
+    { t: "Le McDonald's", go: 'c_mcdo' },
+    { t: "Un abribus. Il ne t'a rien fait. C'est ça, le vrai radicalisme.", go: 'c_abribus', fx: { chaos: 10 } },
+    { t: "Lancer la quiche sur le premier CRS venu", go: 'c_quiche' },
+    { t: "Prendre la bombe d'Alix et taguer « ACAB » sur un car de CRS", go: 'c_tag', fx: { chaos: 10 } },
+  ],
+});
+
+sc('c_tag', {
+  who: 'Car de CRS n°3 — Œuvre d\'art',
+  text: `Tu secoues la bombe. Tu tagues fièrement en lettres de deux mètres :
+
+**« A.C.A.B.E »**
+
+Silence. Alix te regarde. « Il y a un E. Pourquoi il y a un E ? »
+
+La porte du car s'ouvre. Didier, réveillé, sort en pyjama, lit le tag et éclate de rire. Puis il appelle tous les collègues. 40 CRS se prennent en photo devant. Une matraque te dit : « Tu fais un master, petit ? »
+
+Alix ouvre un débat sur le fait que « ACAB » n'est « pas assez inclusif envers les bichons ». La conversation dure 25 minutes.`,
+  choices: [
+    { t: "Corriger le tag avec dignité", go: 'c_mama', fx: { dignite: 5 },
+      say: "Tu barres le E. Ça donne « A.C.A.B.Ɇ ». Ça ressemble à une devise crypto. Bastien veut le minter en NFT." },
+    { t: "Prétendre que le E, c'est voulu. C'est de l'écriture inclusive.", go: 'c_mama', fx: { dignite: -10, chaos: 5 },
+      say: "Alix trouve ça « intéressant mais à déconstruire ». Iel te fixe un rendez-vous pour en parler en AG. L'AG a lieu en 2031." },
+  ],
+});
+
+sc('c_banque', {
+  who: 'Devant la banque — Confrontation',
+  text: `Tu lèves ton marteau. Tu frappes. **Rien.** Tu frappes encore. Rien. Verre feuilleté triple épaisseur, garanti anti-révolution.
+
+Dans le reflet, tu te vois : un garçon de 22 ans qui tape une vitre en soufflant.
+
+De l'autre côté, le banquier mange un macaron. Il te fait coucou. Il colle une affichette sur la vitre : **« Prêt étudiant 3,2 % — Pensez à votre avenir, Kévin. »**
+
+Comment il connaît ton prénom ?`,
+  choices: [
+    { t: "Entrer et signer le prêt", go: 'e_banquier' },
+    { t: "Taper jusqu'à la mort", go: 'c_mama', fx: { chaos: 10, dignite: -15 },
+      say: "Au bout de 340 coups, le marteau casse. La vitre a une petite rayure. Tu la prends en photo. C'est ta victoire." },
+    { t: "Écrire « ACAB » dans la buée de ta respiration", go: 'c_mama', fx: { dignite: 5 },
+      say: "Ça s'efface en 4 secondes. Le banquier applaudit poliment. C'est de l'art éphémère. Tu décides que c'était voulu." },
+  ],
+});
+
+sc('c_mcdo', {
+  who: 'McDonald\'s — Le piège',
+  text: `Tu entres pour tout casser.
+
+Une borne de commande t'aspire dans son menu. « Voulez-vous des frites avec ça ? » Tu dis oui sans réfléchir. Puis oui encore. Puis oui.
+
+12 minutes plus tard, tu ressors avec un **Big Mac** (tu es végan), un Happy Meal et un sentiment de défaite totale.
+
+Le jouet du Happy Meal est une petite figurine de CRS. **Elle te juge.**`,
+  choices: [{ t: "Garder la figurine. Elle peut servir.", go: 'c_mama', set: ['happy'], fx: { dignite: -20 } }],
+});
+
+sc('c_abribus', {
+  who: 'Abribus — Arrêt « Voltaire-Léon-Blum »',
+  text: `Tu frappes. Le verre explose en mille éclats. C'est beau. C'est libérateur. C'est Deleuze.
+
+Derrière toi, une petite voix : « C'était mon abribus. »
+
+Une mamie avec un déambulateur. **Josiane**, 74 ans. Elle attend le 96 depuis une heure dix.
+
+Elle te regarde. Puis elle sort un pavé de son sac à main en cuir. « Celui-là, il est pour la RATP. Ensuite, on parle de toi. »`,
+  choices: [
+    { t: "T'excuser et l'aider à détruire la RATP", go: 'c_mama', set: ['josiane'], fx: { chaos: 15 } },
+    { t: "Fuir en courant comme un lâche", go: 'c_mama', fx: { dignite: -15 },
+      say: "Josiane te poursuit à 3 km/h. Tu cours à 20. Pourtant, tu sens qu'elle va te rattraper. Un jour. Quelque part." },
+  ],
+});
+
+sc('c_quiche', {
+  who: 'Ligne de CRS — Humiliation',
+  text: `Tu lances la quiche. Elle tournoie dans l'air comme un frisbee révolutionnaire et s'écrase sur la visière d'un CRS de 52 ans. Badge : **« J-M. MATRAQUE »**.
+
+Il lève sa matraque... et s'arrête. Il semble l'écouter. Puis il la range.
+
+**Il ne te tape pas.** Il ne te prend même pas au sérieux. Il essuie sa visière, goûte la quiche, et dit : « Pas mal. Un peu fade. »
+
+Tu n'as jamais été aussi humilié de ta vie.`,
+  choices: [{ t: "Repartir, la rage au ventre et sans goûter", go: 'c_mama', fx: { dignite: -15 } }],
+});
+
+sc('c_mama', {
+  who: 'En pleine émeute — 13h00',
+  text: s => `Ton téléphone vibre. **« MAMAN ❤️ »**
+
+Tu ne peux pas ne pas répondre. Personne ne peut ne pas répondre à sa mère.
+
+« Kévin ? T'es où ? Je regarde BFM et y a un jeune ${s.f.vador ? 'déguisé en Dark Vador' : s.f.costume ? 'en smoking' : 'en k-way'} qui te ressemble beaucoup. »
+
+Derrière toi, au loin, une ligne de CRS se met en marche. Le sol commence à trembler.`,
+  choices: [
+    { t: "« Je suis à la BU, maman. »", go: 'c_charge',
+      say: "Pile à ce moment, un CRS hurle « DISPERSEZ-VOUS ! » au mégaphone. Ta mère : « Ils sont bruyants à la BU. » Elle y croit. Elle y croit toujours. C'est ça le plus triste." },
+    { t: "« Maman. Je suis en train de renverser le capitalisme. »", go: 'c_charge', fx: { dignite: 10 },
+      say: "« Mets ton bonnet alors. Et rentre avant 19h, y a des lasagnes. »" },
+    { t: "Passer le téléphone au CRS qui arrive", go: 'e_prive' },
+  ],
+});
+
+sc('c_charge', {
+  who: 'Boulevard Voltaire — LA CHARGE',
+  text: `La charge. 200 CRS. Le sol tremble. Les pigeons décollent. Un ballon de la CGT explose quelque part.
+
+Tu as trois secondes pour décider de ta vie.
+
+Tu repenses à Deleuze. **Deleuze ne t'aide pas.**`,
+  choices: [
+    { t: "Courir. Courir comme jamais.", go: 'e_rouen' },
+    { t: "Plonger dans le kebab « Chez Momo », zone neutre ONU", go: 'e_momo' },
+    { t: "Affronter le CRS de tête dans un débat philosophique", go: 'c_debat' },
+    { t: "« JOSIANE, MAINTENANT ! »", if: s => s.f.josiane, go: 'e_duo' },
+    { t: "Brandir la figurine du Happy Meal comme un talisman", if: s => s.f.happy, go: 'e_happy' },
+    { t: "« JE SUIS TON PÈRE. »", if: s => s.f.vador, go: 'e_vador' },
+  ],
+});
+
+sc('c_debat', {
+  who: 'Boulevard Voltaire — Agora',
+  text: `Tu te dresses face au CRS de tête.
+
+« Monsieur ! Votre violence n'est-elle pas, comme le disait Weber, le monopole légitime d'un État lui-même illégitime ? »
+
+Le CRS s'arrête. Toute la charge s'arrête. Il réfléchit. Puis **sa matraque prend la parole** :
+
+« Petit. Weber parle de légitimité, pas de légalité. Tu confonds avec Bourdieu, et en plus tu le lis mal. »
+
+Tu es en train de perdre un débat contre une matraque. En direct sur BFM.`,
+  choices: [
+    { t: "Dégainer Foucault. Ultime recours.", go: 'e_foucault' },
+    { t: "Admettre ta défaite", go: 'e_disciple' },
+  ],
+});
+
+// ------------------------------------------------------------
+//  FINS
+// ------------------------------------------------------------
+const END = (id, role, title, text, verdict) => sc(id, { end: true, role, title, text, verdict });
+
+// Policier
+END('e_hero', 'p', 'Médaille de la Brioche',
+`Tu charges seul 40 000 personnes. Tu tiens **11 secondes**.
+
+On te retrouve trois heures plus tard, endormi sur un ballon gonflable de la CGT, couvert d'autocollants « RETRAITE À 50 ANS ».
+
+Le Ministre te remet la médaille du courage. **L'oie la mange.** Tu es muté à Saint-Pierre-et-Miquelon, où tu fais respecter l'ordre public auprès de quatre phoques. Ils te respectent. C'est déjà ça.`);
+END('e_josiane', 'p', 'K.O. par déambulateur',
+`Tu ripostes. Josiane esquive (elle fait du Pilates depuis 1971) et te met un deuxième coup de déambulateur, puis un troisième, en rythme, sur l'air de *L'Internationale*.
+
+Une fresque est peinte à Ménilmontant en son honneur. **Tu y figures aussi. Par terre.**
+
+Les touristes se prennent en photo devant. Tu passes devant tous les jours pour aller au boulot.`);
+END('e_adopt', 'p', 'Adopté par Josiane',
+`« Adopte-moi, Josiane. »
+
+Elle réfléchit. « D'accord, mais tu fais la vaisselle. »
+
+Tu vis désormais chez elle à Montreuil. Elle t'apprend à faire des banderoles et des confitures. Le dimanche, vous manifestez ensemble. Tu chantes *« Tout le monde déteste la police »* et **une partie de toi meurt, pendant qu'une autre renaît**. Gérard est accroché au-dessus de la cheminée. Il n'a jamais été aussi heureux.`);
+END('e_infiltre', 'p', 'Délégué syndical',
+`Tu te glisses dans le cortège. Tu chantes. Tu scandes. Tu tiens une banderole.
+
+Trois mois plus tard, tu es élu **délégué syndical CGT de la section CRS** — une section qui n'existait pas et dont tu es le seul membre.
+
+Tu organises une grève des CRS. Personne ne remarque la différence. Tu manifestes seul devant le ministère. On t'envoie... des CRS.`);
+END('e_president', 'p', 'Président par acclamation',
+`Ton discours dure 4 heures. Tu parles du hamster, de tes trois divorces, du Babybel, de Didier.
+
+À la fin, la foule te porte en triomphe jusqu'à l'Élysée. **Tu es élu Président de la République par acclamation.** Ce n'est pas constitutionnel. Personne n'a vérifié.
+
+Première mesure : les lacrymos à la lavande deviennent obligatoires dans les EHPAD. Deuxième mesure : l'oie est nommée Première ministre. Elle fait mieux que les précédents.`);
+END('e_calin', 'p', 'La Commune de la Lavande',
+`Tu ouvres les bras. Josiane s'y jette. Puis Kévin. Puis 40 000 personnes et 800 CRS.
+
+**Un câlin géant de 3 km.** Le Guinness Book homologue. Les sociologues parlent de « Commune de la Lavande ».
+
+Ça dure jusqu'à 19h, quand quelqu'un dit : « Bon, on va pas se mentir, la réforme elle passe quand même. » Et tout le monde rentre chez soi.`);
+END('e_kebab', 'p', 'Chez Jean-Mi & Kévin',
+`Six mois plus tard, vous ouvrez votre propre kebab à Belleville : **« Chez Jean-Mi & Kévin »**.
+
+La spécialité : *la Galette Matraque*, végane d'un côté, jambon de l'autre, frontière tracée à la sauce harissa.
+
+4,7 sur Google. Les manifestants et les CRS y mangent ensemble, en silence, chacun de son côté de la galette. Gérard est accroché au-dessus du comptoir. Il sert à tourner la broche. Il dit que c'est le meilleur boulot qu'il ait jamais eu.`);
+END('e_viral', 'p', 'Influenceur CRS',
+`2 millions d'abonnés en une semaine. Tu signes avec une marque de gel douche : **« LACRYMO FRESH — pour les hommes qui pleurent en secret »**.
+
+Le ministère te radie. Tu t'en fous, tu fais des collabs avec une marque de sauce algérienne et tu vends des matraques en édition limitée à 349 €.
+
+Gérard a son propre compte. Il a plus d'abonnés que toi. Il ne te suit pas en retour.`);
+END('e_gerard_free', 'p', 'Gérard, saxophoniste',
+`Tu fais greffer un bec de saxophone sur Gérard.
+
+Il joue du jazz. **Mal.** Mais avec toute son âme.
+
+Vous faites la tournée des bars de Pigalle. Gérard joue, tu portes les amplis. Tu as enfin trouvé ta vocation : roadie de ta propre matraque. Un soir, l'oie vient vous voir jouer. Elle pleure. Elle ne l'avouera jamais.`);
+END('e_gerard', 'p', 'Le Préfet Gérard',
+`« Trop tard ? » répète Gérard.
+
+Gérard s'élève dans les airs. Les nuages s'ouvrent. Un rayon de lumière. **L'oie s'incline.**
+
+Gérard est désormais Préfet de Police. Son premier arrêté interdit aux humains de plus d'1m50 de circuler sur la voie publique. Tu fais 1m82. Tu vis désormais à genoux. Gérard dit que c'est « proportionné ».`);
+
+END('e_depute_tweet', 'p', 'Martyr de l\'Insoumission',
+`Tu poses la main sur son épaule. Le député s'effondre au ralenti, comme un footballeur italien. **« IL M'A TOUCHÉ ! C'EST LA DICTATURE ! »**
+
+Le clip fait 30 millions de vues. Le député crie au « coup d'État policier » en conférence de presse, à l'Assemblée, à la télé, à la boulangerie.
+
+Il dépose une loi portant ton nom : la *Loi Jean-Michel*, qui interdit aux CRS de toucher les épaules. Elle est adoptée. Tu es désormais obligé d'interpeller les gens par les coudes.`);
+END('e_depute_garde', 'p', 'Garde du corps insoumis',
+`Le député adore le selfie. Il adore surtout ta carrure.
+
+Le lendemain, tu deviens **son garde du corps**. Tu passes tes journées à le protéger des CRS. Tu te protèges de toi-même.
+
+Chaque meeting, il te présente comme « un policier qui a ouvert les yeux ». Tu ne parles jamais. Gérard, lui, a pris sa carte au parti. Il est déjà candidat aux législatives.`);
+
+// Manifestant
+END('e_ag', 'm', 'L\'AG éternelle',
+`Tu proposes une motion pour mettre fin à l'AG.
+
+Il faut d'abord voter sur la recevabilité de la motion. Puis sur le mode de scrutin du vote de recevabilité. Puis Alix demande une suspension de séance « pour un temps de décompression ».
+
+**L'AG dure toujours.** Elle a son propre code postal. La réforme est passée, abrogée, repassée. Le CRS Jean-Michel a pris sa retraite, puis il est revenu voter. Il est délégué de la commission « Mode de scrutin ».`);
+END('e_pigeon', 'm', 'Sa Majesté des Pigeons',
+`Tu es couronné·e au sommet de la statue de la République. Ta couronne est un trognon de baguette.
+
+Tu règnes sur 3 000 sujets ailés et un seul humain : Kévin, un casseur qui cherchait « un mouvement vraiment radical ».
+
+**L'oie te déclare la guerre.** Le conflit dure encore. Les historiens l'appellent « la Guerre des Volatiles ». Les pertes sont surtout des miettes.`);
+END('e_josiane_war', 'm', 'La Charge de Josiane',
+`Josiane rugit **« POUR LA RETRAITE À 60 ANS ! »** et part au combat à 3 km/h. Tu la suis.
+
+Il vous faut 45 minutes pour traverser les 20 mètres jusqu'à la ligne de CRS. Le temps d'arriver, ils sont partis. La manif est finie. Il pleut.
+
+Josiane déclare que c'est une victoire totale. Tu ne la contredis pas. **On ne contredit pas Josiane.**`);
+END('e_chenille', 'm', 'La Chenille de la Nation',
+`Tu lances *La Chenille*. 400 personnes suivent. Puis les CRS. Puis l'oie.
+
+La chenille traverse Paris, passe le périph, prend l'A5 et s'arrête à **Melun**. Personne ne sait comment rentrer.
+
+Une commune autogérée est fondée sur le parking d'un Leclerc. Elle vote son premier budget en 14 heures. Il porte uniquement sur les merguez.`);
+END('e_merguez', 'm', 'Explosion gastrique',
+`Les sept merguez réclament leur liberté.
+
+Le nuage qui s'échappe de toi est classé **arme chimique par l'ONU**. À côté, la lacrymo c'est du Chanel n°5. Les CRS reculent en hurlant. La nasse se brise. Tu es libre.
+
+Mais seul·e. Pour toujours. Même les pigeons t'évitent. Jean-Pierre, du stand merguez, a fait encadrer ta photo : « PLUS JAMAIS ÇA ».`);
+END('e_requiem', 'm', 'Requiem pour une réforme',
+`La chorale gothique entonne le *Lacrimosa*. Ironique, vu le contexte.
+
+Les CRS enlèvent leur casque un par un. Une matraque pleure (si c'est possible). Le commandant avoue qu'il voulait être fleuriste.
+
+**La réforme est retirée le soir même**, le gouvernement s'étant déclaré « trop ému ». C'est la première victoire de la gauche depuis 1981. Personne n'y croit. Même pas la gauche.`);
+END('e_sacred', 'm', 'La Merguez Sacrée',
+`Tu brandis la merguez de 1995. **Elle brille.**
+
+Une lumière dorée envahit la place de la Nation. Les boucliers fondent. Les matraques se transforment en baguettes tradition. On raconte que Jean-Pierre l'avait marinée dans la sauce du Grand Soir.
+
+Tu es désormais prophète. Ton culte compte douze membres et un stand à la Fête de l'Huma. Le dimanche, vous priez devant un barbecue.`);
+END('e_pipi', 'm', 'La victoire de la vessie',
+`Bonne réponse. Gérard te laisse passer.
+
+Tu sors de la nasse, tu fais pipi derrière un Monoprix, tu rentres chez toi en vélo-cargo.
+
+Le soir, à la télé, Hélène de BFM : « Manifestation calme, la réforme passe. » Tu regardes ta pancarte. Elle te regarde. **Vous savez tous les deux que vous reviendrez mardi.**`);
+END('e_gav', 'm', 'Garde à vue légendaire',
+`Mauvaise réponse. Garde à vue.
+
+Dans ta cellule : Kévin (un casseur végan en larmes), un pigeon, et Didier, un CRS arrêté par erreur parce qu'il dormait dans le car et qu'il a reçu une grenade dessus.
+
+Vous jouez au Uno pendant 48 heures. Kévin triche. Le pigeon gagne. **C'est la meilleure soirée de ta vie.** Vous avez un groupe WhatsApp maintenant.`);
+END('e_psy', 'm', 'Le CRS qui pleurait',
+`Jean-Michel s'effondre. « Comment tu sais ? »
+
+Il pleure 40 minutes sur ton épaule. Il te parle de son hamster, Commissaire, mort dans un lave-linge. Toute la nasse se dissout parce que les CRS veulent écouter.
+
+Tu deviens **psychologue officiel·le de la CRS 47**. Payé·e au SMIC. Ironie totale. Gérard prend rendez-vous tous les jeudis.`);
+
+// Casseur
+END('e_banquier', 'c', 'Casse-as-a-Service',
+`Tu signes. Avec l'argent, tu lances une start-up : **Casse-as-a-Service**, une app qui envoie des casseurs certifiés à la demande. « L'Uber de l'émeute. »
+
+Levée de fonds de 40 M€. Station F t'adore. Tu fais un TED Talk.
+
+Cinq ans plus tard, un jeune en k-way vient casser la vitrine de tes bureaux. Elle ne casse pas. Tu lui fais coucou en mangeant un macaron. Tu lui proposes un crédit. **La boucle est bouclée.**`);
+END('e_prive', 'c', 'Privé de dessert',
+`Le CRS prend le téléphone. « Allô madame ? ... Oui il est là ... Non il a rien cassé, il a essayé, c'est mignon ... Oui je vous le ramène. »
+
+Il te raccompagne en car jusqu'à Vincennes. Ta mère lui offre un café. Puis un deuxième. **Ils se marient en juin.**
+
+Tu as désormais un beau-père CRS. Il s'appelle Jean-Michel. Sa matraque s'appelle Gérard. Les repas de famille sont un enfer. Tu es toujours privé de dessert.`);
+END('e_rouen', 'c', 'Exil à Rouen',
+`Tu cours. Tu cours si vite que tu dépasses la charge, la manif, le périph, l'A13.
+
+Tu t'arrêtes à **Rouen**. Tu ne sais pas pourquoi. Personne ne sait pourquoi on vit à Rouen.
+
+Tu y ouvres une librairie anarchiste. Elle vend surtout des *Tintin*. Tu es heureux. C'est ça le pire.`);
+END('e_momo', 'c', 'Asile politique chez Momo',
+`Tu demandes l'asile politique au kebab. Momo l'accorde d'un hochement de tête.
+
+Tu vis désormais derrière la broche. Ça fait trois ans. Tu n'es plus végan. Tu n'es plus casseur. **Tu fais partie de la broche, maintenant.**
+
+Ta mère vient te voir le dimanche. Elle prend une assiette complète, sauce blanche.`);
+END('e_duo', 'c', 'Le Duo Infernal',
+`Josiane surgit de nulle part, déambulateur en avant, pavé en main.
+
+Ensemble, vous devenez **le duo qui terrorise la RATP**. Vous cassez tous les abribus de la ligne 96, un par un, pendant six mois.
+
+La RATP finit par remettre les bus à l'heure juste pour que vous arrêtiez. C'est la **seule victoire concrète de toute l'histoire du black bloc**. Une plaque commémorative est posée. Josiane la casse.`);
+END('e_happy', 'c', 'Le pouvoir du Happy Meal',
+`Tu brandis la figurine. Les CRS s'arrêtent net.
+
+Ils se reconnaissent en elle. Petits. En plastique. Offerts avec un menu. **Crise existentielle collective.**
+
+Ils démissionnent tous et ouvrent une ferme bio dans le Larzac. Tu es leur gourou. Tu manges toujours des Big Mac en cachette, la nuit, dans la grange.`);
+END('e_vador', 'c', 'Je suis ton père',
+`« JE SUIS TON PÈRE », hurles-tu au CRS de tête à travers ton casque en plastique.
+
+Il pâlit. Il fait un test ADN. **Il est positif.** Tu as 22 ans, il en a 52, la science est perplexe, plusieurs chercheurs démissionnent.
+
+Il quitte la police pour rattraper le temps perdu. Vous faites du laser game le dimanche. Il est très fort. Trop fort. Tu ne poses pas de questions.`);
+END('e_foucault', 'c', 'Surveiller et Dormir',
+`Tu cites Foucault pendant trois heures. Sans respirer.
+
+Les CRS s'endorment. Tous. Debout. La manif leur passe dessus. Puis tu t'endors aussi.
+
+Vous vous réveillez à 23h, entourés de pigeons. Hélène de BFM est toujours en direct. **Elle n'a pas dormi depuis 2017.** Elle te tend le micro. Tu recommences Foucault. Elle s'endort enfin. Tu lui as sauvé la vie.`);
+END('e_disciple', 'c', 'Le Disciple de Gérard',
+`Tu t'agenouilles devant la matraque. « Maître. »
+
+Gérard te prend comme disciple. Pendant quatre ans, tu étudies à ses côtés. Tu soutiens ta thèse de doctorat : **« Gérard. Penser la matraque comme sujet. »**
+
+Mention très honorable avec félicitations du jury. Le jury était composé de trois matraques et d'une oie.`);
+
+// Fins universelles
+END('e_cloud', 'all', 'Évaporé·e',
+`Tu as respiré tellement de gaz que **tu es devenu·e un nuage**.
+
+Tu flottes au-dessus de Paris. Tu fais pleurer les touristes. Tu fais pleurer les pigeons. Un jour, tu pleuvras sur l'Élysée.
+
+C'est ton destin maintenant. Tu es en paix. Tu piques un peu.`);
+END('e_nodignity', 'all', 'Zéro dignité',
+`Ta dignité vient d'atteindre zéro.
+
+Trois secondes plus tard, ton téléphone sonne. C'est une boîte de prod de télé-réalité. **Tu seras au casting de « Les Gazés à Dubaï », saison 4.**
+
+Tu acceptes. Tu n'as plus rien à perdre. Littéralement : c'est ce que dit la jauge.`);
+
+const ROLES = {
+  p: { name: 'Policier', emo: '🛡️', start: 'p_intro', blurb: "Jean-Michel, CRS, 52 ans. Sa matraque s'appelle Gérard et elle a des opinions." },
+  m: { name: 'Manifestant·e', emo: '🪧', start: 'm_intro', blurb: "Camille, 34 ans, intermittent·e. Contre la réforme. Laquelle ? Peu importe." },
+  c: { name: 'Casseur', emo: '🧱', start: 'c_intro', blurb: "Kévin, 22 ans, master de philo, végan. Sa mère le croit à la BU." },
+};
+
+const VERDICTS = [
+  [s => s.chaos >= 60, "Le ministère de l'Intérieur a ouvert un dossier à ton nom. Il s'appelle « LOL »."],
+  [s => s.lacrymo >= 60, "Tes poumons ont déposé une plainte contre toi."],
+  [s => s.dignite >= 75, "Bizarrement, tu t'en sors avec les honneurs. Personne ne comprend comment."],
+  [s => s.dignite <= 20, "Ta grand-mère a vu la séquence sur BFM. Elle t'a retiré·e du testament."],
+  [() => true, "Selon la police : rien ne s'est passé. Selon les organisateurs : c'était historique."],
+];
+
+// ============================================================
+//  MOTEUR
+// ============================================================
+let st = null;
+let pendingSay = null;
+const STATS = [
+  ['chaos', '🔥 CHAOS'],
+  ['dignite', '🎩 DIGNITÉ'],
+  ['lacrymo', '😭 LACRYMO'],
+];
+
+function fmt(txt) {
+  return txt.trim().split(/\n\s*\n/).map(p =>
+    '<p>' + p.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/\n/g, '<br>') + '</p>'
+  ).join('');
+}
+function fmtInline(txt) {
+  return txt.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
+}
+const clamp = v => Math.max(0, Math.min(100, v));
+
+function getUnlocked() {
+  try { return JSON.parse(localStorage.getItem('manif_endings') || '[]'); } catch { return []; }
+}
+function unlock(id) {
+  const u = getUnlocked();
+  if (!u.includes(id)) { u.push(id); try { localStorage.setItem('manif_endings', JSON.stringify(u)); } catch {} }
+}
+function endingsFor(role) {
+  return Object.entries(S).filter(([, v]) => v.end && (v.role === role || v.role === 'all')).map(([k, v]) => [k, v.title]);
+}
+
+function applyFx(fx, ev) {
+  if (!fx) return;
+  for (const [k, d] of Object.entries(fx)) {
+    st[k] = clamp(st[k] + d);
+    if (ev && d) floatText(`${d > 0 ? '+' : ''}${d} ${k.toUpperCase()}`, ev, k);
+  }
+}
+
+function floatText(msg, ev, k) {
+  const el = document.createElement('div');
+  el.className = 'float';
+  el.textContent = msg;
+  el.style.left = (ev.clientX + Math.random() * 60 - 30) + 'px';
+  el.style.top = (ev.clientY - 20 - Math.random() * 30) + 'px';
+  el.style.color = k === 'chaos' ? '#ff4d40' : k === 'dignite' ? '#ffd400' : '#7fd1ff';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1400);
+}
+
+function startRole(r) {
+  st = { role: r, chaos: 0, dignite: 50, lacrymo: 0, f: {} };
+  pendingSay = null;
+  show(ROLES[r].start);
+}
+
+function show(id) {
+  let scene = S[id];
+  if (!scene) { console.error('Scène manquante :', id); return; }
+  if (!scene.end) {
+    if (scene.enterFx) applyFx(scene.enterFx);
+    if (st.lacrymo >= 100) { id = 'e_cloud'; scene = S[id]; }
+    else if (st.dignite <= 0) { id = 'e_nodignity'; scene = S[id]; }
+  }
+  const app = document.getElementById('app');
+  const hud = `<div class="hud">${STATS.map(([k, label]) =>
+    `<div class="stat s-${k}">${label} ${st[k]}<div class="bar"><i style="width:${st[k]}%"></i></div></div>`).join('')}</div>`;
+  const say = pendingSay ? `<div class="say">${fmtInline(pendingSay)}</div>` : '';
+  pendingSay = null;
+
+  if (scene.end) {
+    unlock(id);
+    const list = endingsFor(st.role);
+    const unlocked = getUnlocked();
+    const got = list.filter(([k]) => unlocked.includes(k)).length;
+    const verdict = VERDICTS.find(([c]) => c(st))[1];
+    app.innerHTML = `<div class="card">${hud}${say}
+      <div class="end-stamp">FIN — ${ROLES[st.role].name.toUpperCase()}</div>
+      <h2>${scene.title}</h2>
+      <div class="text">${fmt(scene.text)}</div>
+      <div class="verdict">📺 ${verdict}</div>
+      <div class="row">
+        <button class="btn" id="again">Rejouer ${ROLES[st.role].emo}</button>
+        <button class="btn alt" id="menu">Changer de rôle</button>
+      </div>
+      <div class="progress">Fins débloquées (${ROLES[st.role].name}) : ${got}/${list.length}
+        <div class="gallery">${list.map(([k, t]) => unlocked.includes(k) ? `<span>${t}</span>` : `<span class="locked">???</span>`).join('')}</div>
+      </div></div>`;
+    document.getElementById('again').onclick = () => startRole(st.role);
+    document.getElementById('menu').onclick = menu;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  const choices = scene.choices.filter(c => !c.if || c.if(st));
+  const text = typeof scene.text === 'function' ? scene.text(st) : scene.text;
+  app.innerHTML = `<div class="card">${hud}${say}
+    <div class="who">${ROLES[st.role].emo} ${scene.who || ''}</div>
+    <div class="text">${fmt(text)}</div>
+    <div class="choices">${choices.map((c, i) =>
+      `<button class="choice${c.if ? ' special' : ''}" data-i="${i}"><span class="k">${i + 1}</span>${c.t}</button>`).join('')}</div>
+  </div>`;
+  app.querySelectorAll('.choice').forEach(b => b.onclick = ev => choose(choices[+b.dataset.i], ev));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function choose(c, ev) {
+  applyFx(c.fx, ev);
+  (c.set || []).forEach(f => (st.f[f] = true));
+  pendingSay = c.say || null;
+  show(typeof c.go === 'function' ? c.go(st) : c.go);
+}
+
+function menu() {
+  st = null;
+  const unlocked = getUnlocked();
+  const total = Object.values(S).filter(v => v.end).length;
+  document.getElementById('app').innerHTML = `<div class="card">
+    <h1>LA <span>MANIF</span></h1>
+    <p class="sub">Un jeu narratif absolument pas subventionné par le ministère de l'Intérieur.</p>
+    <p>Aujourd'hui, c'est jour de manif. Choisis ton camp. Chaque décision a des conséquences. La plupart sont stupides.</p>
+    <div class="roles">${Object.entries(ROLES).map(([k, r]) =>
+      `<button class="role" data-r="${k}"><span class="emo">${r.emo}</span><b>${r.name}</b><small>${r.blurb}</small></button>`).join('')}</div>
+    <div class="progress">🏆 Fins débloquées : ${unlocked.filter(id => S[id]).length}/${total}</div>
+    <p class="disclaimer">Toute ressemblance avec des personnes existantes serait fortuite. Sauf l'oie. L'oie existe. Aucune matraque n'a été blessée pendant la conception de ce jeu (Gérard tient à le préciser).</p>
+  </div>`;
+  document.querySelectorAll('.role').forEach(b => b.onclick = () => startRole(b.dataset.r));
+}
+
+document.addEventListener('keydown', e => {
+  const n = parseInt(e.key, 10);
+  if (!n) return;
+  const btn = document.querySelectorAll('.choice')[n - 1];
+  if (btn) { const r = btn.getBoundingClientRect(); btn.dispatchEvent(new MouseEvent('click', { clientX: r.left + 60, clientY: r.top, bubbles: true })); }
+});
+
+document.getElementById('ticker').textContent = TICKER.map(t => '◆ ' + t).join('     ');
+menu();
+</script>
+</body>
+</html>
