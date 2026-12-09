@@ -104,11 +104,74 @@
   .gallery { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .gallery span { font-size: 11px; border: 2px solid #000; padding: 2px 6px; background: #fff; }
   .gallery span.locked { opacity: .35; background: transparent; }
+  /* --- Inventaire --- */
+  .inv { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #fff; border: 2px solid #000; padding: 8px; margin-bottom: 16px; }
+  .inv-t { font-weight: 700; font-size: 12px; margin-right: 4px; }
+  .inv .empty { font-size: 12px; font-style: italic; opacity: .6; }
+  .item { font-family: inherit; font-size: 12px; border: 2px solid #000; padding: 3px 8px; background: var(--paper); }
+  .item.story { cursor: help; border-style: dashed; }
+  .item.use { cursor: pointer; background: var(--yellow); box-shadow: 2px 2px 0 #000; }
+  .item.use:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--red); }
+  .choice.game::after { content: ' 🎮 mini-jeu'; color: var(--blue); font-size: 11px; font-weight: 700; }
+  .choice.special.game::after { content: ' ★ débloqué · 🎮 mini-jeu'; }
+
+  /* --- Overlay (mini-jeux, événements) --- */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 40; display: flex; align-items: center; justify-content: center; padding: 16px; animation: fade .2s; }
+  @keyframes fade { from { opacity: 0; } }
+  .ov-card { background: var(--paper); border: 4px solid #000; box-shadow: 10px 10px 0 var(--yellow); padding: 24px; max-width: 480px; width: 100%; text-align: center; animation: pop .3s; }
+  .ov-tag { display: inline-block; background: #000; color: var(--yellow); font-weight: 700; padding: 3px 10px; font-size: 12px; letter-spacing: 2px; margin-bottom: 10px; }
+  .ov-emo { font-size: 64px; }
+  .ov-card h3 { font-family: 'Anton', sans-serif; font-size: 28px; margin: 6px 0; text-transform: uppercase; }
+  .ov-card .choices { text-align: left; }
+  .hint { font-size: 12px; opacity: .7; margin: 6px 0; }
+  .mg { margin: 14px 0; }
+  .mg-btn { margin-top: 14px; }
+  .mg-btn.big { font-size: 26px; padding: 14px 30px; }
+  .mg-btn:active { transform: scale(.95); }
+  .mg-res { font-family: 'Anton', sans-serif; font-size: 34px; min-height: 40px; }
+  .mg-res.win { color: #1a9c3a; } .mg-res.lose { color: var(--red); }
+  .aim { position: relative; height: 36px; background: #333; border: 3px solid #000; }
+  .aim-zone { position: absolute; top: 0; bottom: 0; background: #2ecc71; }
+  .aim-cur { position: absolute; top: -8px; bottom: -8px; width: 6px; margin-left: -3px; background: var(--red); border: 1px solid #000; }
+  .mash { height: 30px; background: #333; border: 3px solid #000; }
+  .mash i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--yellow), var(--red)); }
+  .timer, .score { font-weight: 700; margin: 6px 0; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 300px; margin: 0 auto; }
+  .cell { aspect-ratio: 1; font-size: 44px; background: #fff; border: 3px solid #000; cursor: pointer; box-shadow: 3px 3px 0 #000; }
+  .cell.hit { background: #2ecc71; } .cell.miss { background: var(--red); }
+
+  /* --- Toasts --- */
+  #toasts { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; max-width: 340px; }
+  .toast { background: #000; color: #fff; border: 2px solid var(--yellow); padding: 10px 12px; font-size: 13px; animation: slide .3s; transition: opacity .4s, transform .4s; }
+  .toast.ach { background: var(--yellow); color: #000; border-color: #000; box-shadow: 4px 4px 0 var(--red); }
+  .toast.out { opacity: 0; transform: translateX(30px); }
+  @keyframes slide { from { transform: translateX(60px); opacity: 0; } }
+
+  /* --- Accueil --- */
+  .features { margin-top: 18px; font-size: 12px; font-weight: 700; background: #000; color: var(--yellow); padding: 8px 10px; }
+  .home-sec { margin-top: 24px; }
+  .home-sec h2 small, .home-sec h3 small { font-family: 'Space Mono', monospace; font-size: 14px; opacity: .7; }
+  .home-sec h3 { font-family: 'Anton', sans-serif; text-transform: uppercase; font-size: 20px; margin: 18px 0 8px; }
+  .pbar { height: 12px; background: #ddd; border: 2px solid #000; }
+  .pbar i { display: block; height: 100%; background: var(--red); }
+  .end-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .end-tile { background: #fff; border: 2px solid #000; padding: 8px; font-size: 12px; font-weight: 700; display: flex; gap: 8px; align-items: center; }
+  .end-tile span { font-size: 24px; }
+  .end-tile.locked { background: transparent; opacity: .4; font-weight: 400; }
+  .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 12px; }
+  .ach { display: flex; gap: 10px; align-items: center; background: var(--yellow); border: 2px solid #000; padding: 8px; }
+  .ach span { font-size: 28px; }
+  .ach b { display: block; font-size: 13px; }
+  .ach small { font-size: 11px; }
+  .ach.locked { background: transparent; opacity: .5; }
+  .btn.small { font-size: 13px; padding: 6px 12px; }
+  .recap { font-size: 12px; margin-bottom: 8px; }
 </style>
 </head>
 <body>
 <div class="ticker"><div class="tag">🔴 EN DIRECT</div><div class="track" id="ticker"></div></div>
 <main id="app"></main>
+<div id="toasts"></div>
 
 <script>
 // ============================================================
@@ -204,7 +267,9 @@ Il brandit un projectile. C'est une quiche. **Une quiche lorraine végane.**
 Elle s'écrase sur ta visière. Ça sent le tofu fumé. C'est une déclaration de guerre.`,
   choices: [
     { t: "Matraquer ce petit con", go: s => (s.f.gerard ? 'p_gerard_refuse' : 'p_matraque') },
-    { t: "Dégoupiller une grenade lacrymo", go: 'p_lacrymo', fx: { chaos: 15 } },
+    { t: "Dégoupiller une grenade lacrymo", game: { type: 'aim', title: 'Lance la grenade !', hint: 'Arrête le curseur dans la zone verte.', btn: 'LANCER',
+      win: { fx: { chaos: 5 }, say: "Parabole parfaite, en plein sur le casseur. Ça ne change rien : le vent tourne quand même." },
+      lose: { fx: { lacrymo: 15 }, say: "Raté : la grenade rebondit sur un lampadaire et retombe sur ta chaussure." } }, go: 'p_lacrymo', fx: { chaos: 15 } },
     { t: "Ne rien faire. Absolument rien. Comme un pigeon zen.", go: 'p_rien', fx: { dignite: 5 } },
     { t: "Lui offrir la moitié du sandwich volé", if: s => s.f.sandwich, go: 'p_sandwich_offer' },
   ],
@@ -277,7 +342,7 @@ Il s'assoit à côté de toi sur le trottoir. Il s'appelle **Kévin**. 22 ans, m
   choices: [
     { t: "Parler de Foucault avec lui", go: 'p_midi', set: ['kevin_friend'], fx: { dignite: 10 },
       say: "Vous parlez de Foucault 40 minutes. Tu n'as rien compris, mais tu hoches la tête avec une intensité qui impressionne Kévin." },
-    { t: "Lui demander la recette de la quiche", go: 'p_midi', set: ['kevin_friend'], fx: { chaos: -5 },
+    { t: "Lui demander la recette de la quiche", give: ['quiche'], go: 'p_midi', set: ['kevin_friend'], fx: { chaos: -5 },
       say: "« Tofu soyeux, levure maltée, et la haine de l'État. » Tu notes. Ta mère va adorer." },
   ],
 });
@@ -497,7 +562,7 @@ sc('m_merguez', {
 
 Tu as faim. Tu as tellement faim.`,
   choices: [
-    { t: "Une. Raisonnable.", go: 'm_lacry', fx: { dignite: 5 } },
+    { t: "Une. Raisonnable.", give: ['merguez'], go: 'm_lacry', fx: { dignite: 5 } },
     { t: "Sept. Dans le même pain.", go: 'm_lacry', set: ['merguez7'], fx: { chaos: 10, dignite: -10 },
       say: "Jean-Pierre te regarde longuement. « T'es sûr·e ? » Tu es sûr·e. Le pain fait 80 cm. Les gens s'écartent sur ton passage." },
     { t: "Lui montrer ta pancarte, solennellement", if: s => s.f.sign_merguez, go: 'm_lacry', set: ['sacred'],
@@ -524,7 +589,9 @@ sc('m_slogan', {
 
 Tu cries :`,
   choices: [
-    { t: "« ON EST LÀ ! MÊME SI VOUS LE VOULEZ PAS, ON EST LÀ ! »", go: 'm_lacry', fx: { dignite: 10 },
+    { t: "« ON EST LÀ ! MÊME SI VOUS LE VOULEZ PAS, ON EST LÀ ! »", game: { type: 'mash', title: 'Chante plus fort que la sono CGT !', hint: 'Spamme pour couvrir « Les Lacs du Connemara ».', btn: '📢 ON EST LÀ',
+      win: { fx: { dignite: 5 }, say: "Tu couvres la sono. Le chauffeur du camion CGT coupe le son, vaincu." },
+      lose: { fx: { dignite: -5 }, say: "La sono passe « Les Lacs du Connemara ». Toute la foule chante ça à la place. Tu as perdu contre Sardou." } }, go: 'm_lacry', fx: { dignite: 10 },
       say: "Tout le monde reprend. Frissons. Au loin, un CRS tape du pied en rythme. Il connaît l'air. Il a honte." },
     { t: "« LES PIGEONS AVEC NOUS ! »", go: 'm_lacry', set: ['pigeons'],
       say: "Silence gêné. Puis, du ciel, **3 000 pigeons** descendent et se rangent derrière toi en formation. Tu as désormais une armée." },
@@ -545,8 +612,10 @@ Autour de toi, c'est la débandade. Un street-medic crie « SÉRUM PHY ! » en j
     { t: "Sérum phy dans les yeux, comme un·e pro", go: 'm_soin', fx: { dignite: 5, lacrymo: -10 } },
     { t: "Te frotter un citron sur le visage (conseil de ton oncle)", go: 'm_soin', fx: { lacrymo: 20 },
       say: "Le citron n'a jamais marché. Ton oncle est un menteur. Tu pleures du jus de citron. Tu sens la tarte." },
-    { t: "Renvoyer la grenade d'un coup de pied", go: 'm_soin', fx: { chaos: 15 },
-      say: "Tu shootes. **Lucarne.** La grenade atterrit dans le car de CRS n°3, où un certain Didier dormait. Les ultras du PSG présents dans le cortège entonnent un chant à ta gloire." },
+    { t: "Renvoyer la grenade d'un coup de pied", game: { type: 'aim', title: 'Vise la lucarne !', hint: 'Arrête le curseur dans la zone verte.', btn: '⚽ FRAPPER', size: 13, speed: 2,
+      win: { fx: { chaos: 5 }, say: "Frappe de mule." },
+      lose: { fx: { lacrymo: 20, dignite: -5 }, say: "Tu rates la grenade et tu shootes dans un plot. Le plot gagne. La grenade reste là, à te regarder." } }, go: 'm_soin', fx: { chaos: 15 },
+      say: "**Lucarne.** La grenade atterrit dans le car de CRS n°3, où un certain Didier dormait. Les ultras du PSG présents dans le cortège entonnent un chant à ta gloire." },
     { t: "Lancer le pavé de la chorale", if: s => s.f.pave, go: 'm_soin', fx: { dignite: -10 },
       say: "Le pavé s'envole... et retombe sur ton pied. C'était un pavé en mousse, pour la mise en scène. Tu as mal quand même, par principe." },
     { t: "« PIGEONS ! À L'ATTAQUE ! »", if: s => s.f.pigeons, go: 'm_pigeons' },
@@ -637,7 +706,9 @@ Il faut choisir une cible. Le groupe vote. Tu as la voix décisive.`,
     { t: "La banque « Crédit Populaire Agricole Générale de France »", go: 'c_banque' },
     { t: "Le McDonald's", go: 'c_mcdo' },
     { t: "Un abribus. Il ne t'a rien fait. C'est ça, le vrai radicalisme.", go: 'c_abribus', fx: { chaos: 10 } },
-    { t: "Lancer la quiche sur le premier CRS venu", go: 'c_quiche' },
+    { t: "Lancer la quiche sur le premier CRS venu", game: { type: 'aim', title: 'Lance la quiche !', hint: 'Vise la visière.', btn: '🥧 LANCER',
+      win: { fx: { chaos: 5 }, say: "En pleine visière. Un lancer de légende." },
+      lose: { fx: { dignite: -5 }, say: "La quiche atterrit d'abord sur Bastien, puis rebondit sur la visière. Bastien dit que son père le notaire paiera le pressing." } }, go: 'c_quiche' },
     { t: "Prendre la bombe d'Alix et taguer « ACAB » sur un car de CRS", go: 'c_tag', fx: { chaos: 10 } },
   ],
 });
@@ -672,7 +743,9 @@ De l'autre côté, le banquier mange un macaron. Il te fait coucou. Il colle une
 Comment il connaît ton prénom ?`,
   choices: [
     { t: "Entrer et signer le prêt", go: 'e_banquier' },
-    { t: "Taper jusqu'à la mort", go: 'c_mama', fx: { chaos: 10, dignite: -15 },
+    { t: "Taper jusqu'à la mort", game: { type: 'mash', title: 'Tape la vitre !', hint: 'Remplis la jauge. Le banquier te regarde.', btn: '🔨 TAPER', decay: 0.8,
+      win: { fx: { chaos: 5 }, say: "Une fissure ! Minuscule. Historique." },
+      lose: { fx: { dignite: -5 }, say: "Rien. Le banquier tape trois fois à la vitre avec son macaron, pour te montrer comment on fait." } }, go: 'c_mama', fx: { chaos: 10, dignite: -15 },
       say: "Au bout de 340 coups, le marteau casse. La vitre a une petite rayure. Tu la prends en photo. C'est ta victoire." },
     { t: "Écrire « ACAB » dans la buée de ta respiration", go: 'c_mama', fx: { dignite: 5 },
       say: "Ça s'efface en 4 secondes. Le banquier applaudit poliment. C'est de l'art éphémère. Tu décides que c'était voulu." },
@@ -746,7 +819,9 @@ Tu as trois secondes pour décider de ta vie.
 Tu repenses à Deleuze. **Deleuze ne t'aide pas.**`,
   enterFx: { lacrymo: 40 },
   choices: [
-    { t: "Courir. Courir comme jamais.", go: 'e_rouen' },
+    { t: "Courir. Courir comme jamais.", game: { type: 'mash', title: 'COURS !', hint: 'Spamme pour semer la charge.', btn: '🏃 COURIR', time: 4,
+      win: { fx: {}, say: "Tu sèmes 200 CRS. Puis la manif. Puis le périph. Tu ne t'arrêtes plus." },
+      lose: { fx: { dignite: -10 }, say: "Un CRS te rattrape, te regarde, et te laisse repartir par pitié. Tu cours quand même, par fierté." } }, go: 'e_rouen' },
     { t: "Plonger dans le kebab « Chez Momo », zone neutre ONU", go: 'e_momo' },
     { t: "Affronter le CRS de tête dans un débat philosophique", go: 'c_debat' },
     { t: "« JOSIANE, MAINTENANT ! »", if: s => s.f.josiane, go: 'e_duo' },
@@ -790,7 +865,9 @@ L'oie passe la tête par la fenêtre. Elle exige un **rapport écrit de la matin
 
 Tu as une feuille, un Bic quatre couleurs et vingt minutes.`,
   choices: [
-    { t: "Rédiger le rapport en alexandrins", go: 'p_helene', set: ['poete'], fx: { dignite: 5 },
+    { t: "Rédiger le rapport en alexandrins", game: { type: 'mash', title: 'Écris douze pieds !', hint: "Remplis la jauge avant que l'oie s'impatiente.", btn: '✍️ ÉCRIRE',
+      win: { fx: { dignite: 5 }, say: "Douze pieds pile. Racine se retourne dans sa tombe, mais de jalousie." },
+      lose: { fx: { dignite: -5 }, say: "Ton dernier vers fait 17 pieds. L'oie le note. Elle note tout." } }, go: 'p_helene', set: ['poete'], fx: { dignite: 5 },
       say: "« Ce matin, sur la place, une quiche m'a frappé / Lorraine et sans œufs, mon cœur fut bouleversé. » L'oie lit. L'oie pleure. L'oie mange la feuille." },
     { t: "Appeler ton ex-femme n°2 pour lui dire que tu passes à la télé", go: 'p_helene', fx: { dignite: -10 },
       say: "« Jean-Michel, il est midi, je suis au travail et on a divorcé en 2011. » Elle raccroche. Puis elle rappelle. « T'étais sur quelle chaîne ? »" },
@@ -833,7 +910,9 @@ Et les collègues... obéissent. Une section part à gauche. Une autre s'assoit.
 Au passage, le vent ramène un reste de nuage lavande. Ça pique encore un peu.`,
   enterFx: { lacrymo: 20 },
   choices: [
-    { t: "Poursuivre le pigeon à travers la manif", go: 'p_poursuite' },
+    { t: "Poursuivre le pigeon à travers la manif", game: { type: 'whack', title: 'Attrape le pigeon !', hint: 'Clique les 🐦. Surtout pas l\'oie ni les collègues.', target: '🐦', decoys: ['🪿', '👮', '🧓'], need: 5,
+      win: { fx: { dignite: 10 }, say: "Tu le frôles cinq fois. Il finit par se poser, essoufflé... sur une tête aux cheveux bleus." },
+      lose: { fx: { dignite: -10 }, say: "Tu attrapes l'oie par erreur. Elle s'en souviendra à ton entretien annuel." } }, go: 'p_poursuite' },
     { t: "Négocier avec des miettes de Babybel", go: 'p_charge', set: ['pigeon_orders'],
       say: "Le pigeon accepte. Tu deviens son aide de camp. Il roucoule, tu traduis. Personne ne voit la différence avec le commandant." },
     { t: "Laisser faire. Honnêtement, il commande mieux que le commandant.", go: 'p_charge', set: ['pigeon_orders'], fx: { chaos: 10 },
@@ -873,9 +952,9 @@ Elle te rince les yeux au Maalox dilué, une technique « transmise par les Anci
   choices: [
     { t: "Demander ce qui s'est passé en 1995", go: 'm_bfm', set: ['secret1995'],
       say: "Ginette baisse la voix : « Il avait une merguez. La Sacrée. Il ne l'a jamais partagée avec moi. » Tu détiens maintenant un secret d'État syndical." },
-    { t: "Aider Ginette à soigner les blessés", go: 'm_bfm', fx: { dignite: 10, lacrymo: -15 },
+    { t: "Aider Ginette à soigner les blessés", give: ['maalox'], go: 'm_bfm', fx: { dignite: 10, lacrymo: -15 },
       say: "Tu soignes 14 personnes, deux CRS, un pigeon et un bichon. Le bichon s'appelle Kévin. Il appartient à un CRS. Le monde est petit." },
-    { t: "Voler du Maalox pour le revendre au marché noir", go: 'm_bfm', fx: { chaos: 10, dignite: -15 },
+    { t: "Voler du Maalox pour le revendre au marché noir", give: ['maalox', 'maalox'], go: 'm_bfm', fx: { chaos: 10, dignite: -15 },
       say: "Le Maalox part à 40 € la dose sur le boulevard Voltaire. En 20 minutes tu te fais 600 €. Le capitalisme t'a eu·e de l'intérieur." },
   ],
 });
@@ -906,7 +985,9 @@ Il roule doucement, fièrement, comme un cheval sauvage. Il s'arrête. Il te reg
 Il hennit. (Le Vélib' hennit.) Derrière lui, une nouvelle grenade lacrymo roule tranquillement sur le trottoir.`,
   enterFx: { lacrymo: 20 },
   choices: [
-    { t: "L'apprivoiser avec un bout de merguez", go: 'm_momo', set: ['velib'],
+    { t: "L'apprivoiser avec un bout de merguez", game: { type: 'whack', title: "Attrape le Vélib' !", hint: 'Clique les 🚲. Pas les trottinettes, elles mordent.', target: '🚲', decoys: ['🛴', '🛵', '🚗'], need: 5,
+      win: { fx: { dignite: 5 }, say: "Il se laisse approcher. Vous êtes liés pour la vie." },
+      lose: { fx: { lacrymo: 10, dignite: -5 }, say: "Une trottinette Lime te mord le mollet. Le Vélib' finit par venir tout seul, par pitié." } }, go: 'm_momo', set: ['velib'],
       say: "Il mange la merguez (le Vélib' mange). Il te laisse monter. Tu as un destrier." },
     { t: "Le donner à Josiane, elle en a plus besoin que toi", go: 'm_momo', set: ['josiane_velib'], fx: { dignite: 10 },
       say: "Josiane l'enfourche en criant « YIHAAA » et disparaît dans un nuage de lacrymo. Tu la reverras." },
@@ -944,9 +1025,11 @@ Bastien commande un Frappuccino caramel. Personne ne commente. Il y a des limite
 
 Sur l'écran au-dessus du comptoir, BFM diffuse ta tête floutée. Mal floutée. On voit très bien ton tote bag.`,
   choices: [
-    { t: "Commander un latte au lait d'avoine (pour la cause)", go: 'c_thierry', set: ['latte'],
+    { t: "Commander un latte au lait d'avoine (pour la cause)", give: ['muffin'], go: 'c_thierry', set: ['latte'],
       say: "6,80 €. Pour la cause. Tu postes une story « en planque ». 400 likes, dont ta mère." },
-    { t: "Distribuer tous les muffins de la vitrine au peuple", go: 'c_thierry', set: ['robin'], fx: { chaos: 15 },
+    { t: "Distribuer tous les muffins de la vitrine au peuple", game: { type: 'whack', title: 'Distribue les muffins !', hint: 'Clique les passants 🙋. Pas les flics, pas le manager.', target: '🙋', decoys: ['👮', '🧑‍💼'], need: 6,
+      win: { fx: { dignite: 5 }, say: "Distribution parfaite. Le peuple est nourri." },
+      lose: { fx: { chaos: 5 }, say: "Tu donnes trois muffins au manager. Il les revend." } }, give: ['muffin', 'muffin'], go: 'c_thierry', set: ['robin'], fx: { chaos: 15 },
       say: "Tu distribues 48 muffins aux passants. Le manager appelle la police. La police arrive. Elle prend un muffin. Elle repart." },
     { t: "Profiter du wifi pour avancer ton mémoire sur Deleuze", go: 'c_thierry', set: ['memoire'], fx: { dignite: 10 },
       say: "Tu écris 12 pages. Elles sont excellentes. Ton directeur de mémoire t'envoie un mail : « Enfin. Mais où êtes-vous ? On entend des sirènes. »" },
@@ -1333,10 +1416,127 @@ const VERDICTS = [
 ];
 
 // ============================================================
+//  OBJETS
+// ============================================================
+// Objets d'histoire : liés aux flags, débloquent des choix, non consommables
+const STORY_ITEMS = {
+  matraque: ['🏏', 'Gérard', "Ta matraque. Elle a des opinions et un rêve : devenir saxophone."],
+  sandwich: ['🥪', 'Demi jambon-beurre', "Volé à Didier. Il ne te pardonnera jamais."],
+  sacred: ['✨', 'Merguez Sacrée', "Gardée depuis 1995. Encore tiède."],
+  pave: ['🧱', 'Pavé en mousse', "Accessoire de la chorale gothique. Inoffensif mais symbolique."],
+  happy: ['🧸', 'Figurine CRS', "Jouet du Happy Meal. Elle te juge."],
+  latte: ['☕', 'Latte avoine', "« Kévinn le Rebel ». 6,80 €."],
+  robin: ['🧾', 'Liste des 48 muffinés', "48 personnes te doivent un service."],
+  memoire: ['📜', 'Mémoire sur Deleuze', "12 nouvelles pages. Excellentes."],
+  infiltre_lfi: ['🪪', 'Carte LFI', "Cotisation 5 €. Tu ne sais pas ce que ça implique."],
+  radio_lfi: ['📻', 'Talkie piraté', "Branché sur la sono du camion LFI."],
+  velib: ['🚲', "Vélib' sauvage", "Il hennit. Il mange des merguez."],
+  vador: ['🪖', 'Casque de Dark Vador', "C'est noir, ça compte."],
+  secret1995: ['🤫', 'Secret de 1995', "Ce que Jean-Pierre n'a jamais partagé."],
+  thierry: ['🕵️', 'Thierry', "Flic infiltré devenu anarchiste. Casquette « ECILOP »."],
+};
+
+// Consommables : cliquables dans l'inventaire
+const ITEMS = {
+  bueno: { emo: '🍫', name: 'Kinder Bueno de 2019', fx: { dignite: 10 }, msg: "Il a le goût de 2019. Une époque plus simple." },
+  serum: { emo: '💧', name: 'Sérum phy', fx: { lacrymo: -25 }, msg: "Tes yeux renaissent." },
+  citron: { emo: '🍋', name: 'Citron de ton oncle', fx: { lacrymo: 10 }, msg: "Ça ne marche toujours pas. Ton oncle est un menteur." },
+  merguez: { emo: '🌭', name: 'Merguez', fx: { dignite: 5, chaos: 5 }, msg: "Tu la manges en marchant. De la harissa jusqu'aux sourcils." },
+  churros: { emo: '🍩', name: 'Churros', fx: { dignite: 5, lacrymo: -5 }, msg: "Le sucre soigne tout. Sauf la réforme." },
+  maalox: { emo: '🧴', name: 'Maalox', fx: { lacrymo: -30 }, msg: "Technique des Anciens. Ça marche, personne ne sait pourquoi." },
+  billet: { emo: '💶', name: 'Billet de 20 € (brûlé)', fx: { dignite: 10 }, msg: "Tu le donnes à Josiane. Elle t'en rend 15. Elle a de la monnaie sur tout." },
+  fumi: { emo: '🧨', name: 'Fumigène', fx: { chaos: 20, lacrymo: 10 }, msg: "Tout devient rouge. Tu te sens dans un clip de rap." },
+  quiche: { emo: '🥧', name: 'Part de quiche végane', fx: { dignite: 5 }, msg: "Tofu soyeux et haine de l'État. Délicieux." },
+  muffin: { emo: '🧁', name: 'Muffin', fx: { dignite: 5 }, msg: "Myrtille. Même Robin des Bois avait faim." },
+};
+const START_INV = { p: ['bueno'], m: ['serum', 'citron'], c: ['quiche', 'fumi'] };
+const START_FLAGS = { p: ['matraque'], m: [], c: [] };
+
+// ============================================================
+//  ÉVÉNEMENTS ALÉATOIRES
+// ============================================================
+const EVENTS = [
+  { emo: '🌧️', text: "Il se met à pleuvoir. La lacrymo retombe, les fumigènes s'éteignent. Un Breton dit : « C'est rien, c'est du crachin. »",
+    choices: [{ t: "Lever la tête vers le ciel", fx: { lacrymo: -20 } }] },
+  { emo: '🍩', text: "Un vendeur de churros traverse la manif, totalement indifférent à l'Histoire.",
+    choices: [{ t: "Acheter des churros (3 €)", give: ['churros'] },
+              { t: "Lui voler son chariot", fx: { chaos: 15, dignite: -10 }, give: ['churros', 'churros'], msg: "Tu pousses le chariot à travers le cortège. On t'acclame. Le vendeur te poursuit en criant en espagnol." }] },
+  { emo: '🐦', text: "Un pigeon fond sur toi et plonge la tête dans ton sac.",
+    choices: [{ t: "Le laisser faire", steal: true },
+              { t: "Le chasser avec de grands gestes", fx: { dignite: -5 }, msg: "Tu ressembles à un moulin à vent paniqué. Hélène de BFM filme." }] },
+  { emo: '💶', text: "Tu trouves un billet de 20 € par terre. Il est un peu brûlé sur un coin.",
+    choices: [{ t: "Le garder", give: ['billet'] },
+              { t: "L'apporter aux objets trouvés (un carton tenu par Josiane)", fx: { dignite: 10 }, msg: "Josiane te remercie et le met dans sa poche. « Je m'en occupe. »" }] },
+  { emo: '🎈', text: "Le ballon géant de la CGT se détache et te tombe dessus. Il fait 6 mètres. Il sent le plastique et la lutte.",
+    choices: [{ t: "Te débattre", fx: { dignite: -10 } },
+              { t: "Rester dessous, c'est douillet", fx: { lacrymo: -10, dignite: -5 }, msg: "Tu fais une sieste de 12 minutes. La meilleure de ta vie." }] },
+  { emo: '📸', text: "Un groupe de touristes japonais veut absolument une photo avec toi.",
+    choices: [{ t: "Poser fièrement", fx: { dignite: 5 } },
+              { t: "Faire un doigt d'honneur", fx: { chaos: 10, dignite: -10 }, msg: "La photo devient un sticker très populaire au Japon." }] },
+  { emo: '💨', text: "Le vent tourne. Évidemment que le vent tourne.",
+    choices: [{ t: "Pleurer un peu", fx: { lacrymo: 15 } }] },
+  { emo: '🌭', text: "Jean-Pierre lance une merguez dans la foule comme un bouquet de mariée.",
+    choices: [{ t: "Plonger pour l'attraper", give: ['merguez'], fx: { dignite: -5 } },
+              { t: "Laisser les autres se battre", fx: { dignite: 5 } }] },
+  { emo: '🧨', text: "Un inconnu cagoulé te tend un fumigène allumé, dit « tiens-moi ça » et disparaît pour toujours.",
+    choices: [{ t: "Le garder « pour plus tard »", give: ['fumi'] },
+              { t: "Le planter dans un pot de fleurs", fx: { chaos: 5 }, msg: "Le géranium est désormais rouge vif. Il a l'air révolutionnaire." }] },
+  { emo: '🎤', text: "Hélène de BFM passe en courant, micro tendu : « UNE RÉACTION ? UNE RÉACTION ? »",
+    choices: [{ t: "« Non. »", fx: { dignite: 5 } },
+              { t: "Hurler n'importe quoi en direct", fx: { chaos: 10, dignite: -5 }, msg: "Tu cries « VIVE LES CROISSANTS ! ». Bandeau BFM : « LES MANIFESTANTS RÉCLAMENT DES CROISSANTS »." }] },
+  { emo: '🛴', text: "Une trottinette en feu passe à toute vitesse. Personne ne la conduit.",
+    choices: [{ t: "Faire un vœu", fx: { dignite: 5 }, msg: "Tu souhaites le retrait de la réforme. La trottinette explose. C'est non." },
+              { t: "Applaudir", fx: { chaos: 5 } }] },
+  { emo: '🧃', text: "Un street-medic te lance une dosette de sérum phy sans s'arrêter, comme un livreur de journaux.",
+    choices: [{ t: "L'attraper au vol", give: ['serum'] }] },
+  { emo: '📱', text: "SMS de ta banque : « Votre découvert autorisé est dépassé. Bonne manifestation. »",
+    choices: [{ t: "Ranger ton téléphone, très lentement", fx: { dignite: -5 } }] },
+  { emo: '🪿', text: "L'oie passe en hélicoptère. Elle te fixe à travers la vitre. Puis elle fait un petit signe de l'aile.",
+    choices: [{ t: "Lui faire coucou", fx: { dignite: 5 } },
+              { t: "Lui lancer un objet de ton sac", steal: true, fx: { chaos: 10 }, msg: "Raté. L'hélico est à 300 mètres. L'objet retombe sur Didier." }] },
+];
+
+// ============================================================
+//  SUCCÈS
+// ============================================================
+const JOSIANE_ENDS = ['e_josiane', 'e_adopt', 'e_josiane_war', 'e_cavalerie', 'e_duo'];
+const GERARD_ENDS = ['e_gerard', 'e_gerard_free', 'e_gerard_tribun', 'e_disciple'];
+const PIGEON_ENDS = ['e_pigeon', 'e_pigeon_cop'];
+const LFI_ENDS = ['e_depute_tweet', 'e_depute_garde', 'e_ag'];
+const allEnds = () => Object.keys(S).filter(k => S[k].end);
+const has = (u, list) => list.every(e => u.includes(e));
+
+const ACH = [
+  ['first', '🎬', 'Première manif', 'Terminer une partie', c => c.end],
+  ['trilogy', '🎭', 'Trilogie', 'Finir une partie avec chacun des 3 rôles', c => ['p', 'm', 'c'].every(r => c.roles.includes(r))],
+  ['ten', '📚', 'Collectionneur·se', 'Débloquer 10 fins', c => c.ends.length >= 10],
+  ['twentyfive', '🗂️', 'Archiviste', 'Débloquer 25 fins', c => c.ends.length >= 25],
+  ['all', '🏆', 'Historien·ne de la lutte', 'Débloquer toutes les fins', c => has(c.ends, allEnds())],
+  ['cloud', '☁️', 'Tête dans les nuages', 'Devenir un nuage', c => c.end === 'e_cloud'],
+  ['nodig', '🕳️', 'Au fond du trou', 'Perdre toute dignité', c => c.end === 'e_nodignity'],
+  ['chaos100', '🔥', 'Anarchie', 'Atteindre 100 de chaos', c => c.st.chaos >= 100],
+  ['zen', '🧘', 'Pacifiste', 'Finir une partie avec 10 de chaos ou moins', c => c.end && c.st.chaos <= 10],
+  ['classy', '🎩', 'Classe absolue', 'Finir une partie avec 90 de dignité ou plus', c => c.end && c.st.dignite >= 90],
+  ['sniper', '🎯', 'Sniper', 'Gagner 3 mini-jeux dans la même partie', c => c.st.won >= 3],
+  ['butter', '🧈', 'Doigts en beurre', 'Perdre 3 mini-jeux dans la même partie', c => c.st.lost >= 3],
+  ['lucky', '🎲', 'Aimant à embrouilles', 'Vivre 3 événements aléatoires dans la même partie', c => c.st.events >= 3],
+  ['hoarder', '🎒', 'Sac de Mary Poppins', 'Avoir 6 objets en même temps', c => c.invCount >= 6],
+  ['glutton', '🍽️', 'Gourmand·e', 'Utiliser 3 objets dans la même partie', c => c.st.usedItems >= 3],
+  ['robbed', '🐦', 'Victime de la pègre aviaire', 'Te faire voler un objet par un pigeon', c => c.st.robbed],
+  ['josiane', '👵', 'Fan club de Josiane', 'Débloquer les 5 fins avec Josiane', c => has(c.ends, JOSIANE_ENDS)],
+  ['gerard', '🎷', 'Ami de Gérard', 'Débloquer les 4 fins centrées sur Gérard', c => has(c.ends, GERARD_ENDS)],
+  ['birds', '🕊️', 'Ornithologue', 'Débloquer les 2 fins aux pigeons', c => has(c.ends, PIGEON_ENDS)],
+  ['lfi', '🚩', 'Insoumission totale', 'Débloquer les 3 fins LFI', c => has(c.ends, LFI_ENDS)],
+  ['speed', '⚡', 'Speedrun', 'Finir une partie en 4 clics ou moins', c => c.end && c.st.clicks <= 4],
+  ['marathon', '🏃', 'Marathon', 'Finir une partie en 11 clics ou plus', c => c.end && c.st.clicks >= 11],
+];
+
+// ============================================================
 //  MOTEUR
 // ============================================================
 let st = null;
 let pendingSay = null;
+let overlayOpen = false;
 const STATS = [
   ['chaos', '🔥 CHAOS'],
   ['dignite', '🎩 DIGNITÉ'],
@@ -1352,59 +1552,123 @@ function fmtInline(txt) {
   return txt.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
 }
 const clamp = v => Math.max(0, Math.min(100, v));
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 
-function getUnlocked() {
-  try { return JSON.parse(localStorage.getItem('manif_endings') || '[]'); } catch { return []; }
-}
-function unlock(id) {
-  const u = getUnlocked();
-  if (!u.includes(id)) { u.push(id); try { localStorage.setItem('manif_endings', JSON.stringify(u)); } catch {} }
-}
+// --- Sauvegarde ---
+function load(key) { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; } }
+function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} }
+function addTo(key, id) { const u = load(key); if (!u.includes(id)) { u.push(id); save(key, u); return true; } return false; }
+const getUnlocked = () => load('manif_endings');
 function endingsFor(role) {
   return Object.entries(S).filter(([, v]) => v.end && (v.role === role || v.role === 'all')).map(([k, v]) => [k, v.title]);
 }
 
+// --- Toasts ---
+function toast(html, cls = '') {
+  const box = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + cls;
+  el.innerHTML = html;
+  box.appendChild(el);
+  setTimeout(() => el.classList.add('out'), 3600);
+  setTimeout(() => el.remove(), 4000);
+}
+
+function checkAch(end = null) {
+  if (!st) return;
+  const ctx = {
+    st, end, ends: getUnlocked(), roles: load('manif_roles'),
+    invCount: st.inv.length + Object.keys(STORY_ITEMS).filter(f => st.f[f]).length,
+  };
+  for (const [id, emo, title, desc, test] of ACH) {
+    if (!load('manif_ach').includes(id) && test(ctx)) {
+      addTo('manif_ach', id);
+      toast(`<b>${emo} Succès débloqué !</b><br>${title}<br><small>${desc}</small>`, 'ach');
+    }
+  }
+}
+
+// --- Stats ---
 function applyFx(fx, ev) {
   if (!fx) return;
   for (const [k, d] of Object.entries(fx)) {
     st[k] = clamp(st[k] + d);
-    if (ev && d) floatText(`${d > 0 ? '+' : ''}${d} ${k.toUpperCase()}`, ev, k);
+    if (d) floatText(`${d > 0 ? '+' : ''}${d} ${k.toUpperCase()}`, ev, k);
   }
 }
-
 function floatText(msg, ev, k) {
   const el = document.createElement('div');
   el.className = 'float';
   el.textContent = msg;
-  el.style.left = (ev.clientX + Math.random() * 60 - 30) + 'px';
-  el.style.top = (ev.clientY - 20 - Math.random() * 30) + 'px';
+  const x = ev ? ev.clientX : window.innerWidth / 2;
+  const y = ev ? ev.clientY : window.innerHeight / 3;
+  el.style.left = (x + Math.random() * 60 - 30) + 'px';
+  el.style.top = (y - 20 - Math.random() * 30) + 'px';
   el.style.color = k === 'chaos' ? '#ff4d40' : k === 'dignite' ? '#ffd400' : '#7fd1ff';
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 1400);
 }
+function deathCheck() {
+  if (st.lacrymo >= 100) return 'e_cloud';
+  if (st.dignite <= 0) return 'e_nodignity';
+  return null;
+}
 
+// --- Inventaire ---
+function giveItem(k) {
+  st.inv.push(k);
+  toast(`🎒 Objet obtenu : <b>${ITEMS[k].emo} ${ITEMS[k].name}</b>`);
+}
+function useItem(k, ev) {
+  const i = st.inv.indexOf(k);
+  if (i < 0) return;
+  st.inv.splice(i, 1);
+  st.usedItems++;
+  applyFx(ITEMS[k].fx, ev);
+  toast(`${ITEMS[k].emo} <b>${ITEMS[k].name}</b> — ${ITEMS[k].msg}`);
+  checkAch();
+  const d = deathCheck();
+  show(d || st.cur, { rerender: !d });
+}
+function invHtml() {
+  const story = Object.entries(STORY_ITEMS).filter(([f]) => st.f[f]);
+  const counts = {};
+  st.inv.forEach(k => (counts[k] = (counts[k] || 0) + 1));
+  if (!story.length && !st.inv.length) return `<div class="inv"><span class="inv-t">🎒 SAC</span><span class="empty">vide (comme tes promesses)</span></div>`;
+  return `<div class="inv"><span class="inv-t">🎒 SAC</span>
+    ${story.map(([f, [e, n, d]]) => `<span class="item story" title="${n} — ${d}">${e} ${n}</span>`).join('')}
+    ${Object.entries(counts).map(([k, n]) => `<button class="item use" data-item="${k}" title="Cliquer pour utiliser">${ITEMS[k].emo} ${ITEMS[k].name}${n > 1 ? ' ×' + n : ''}</button>`).join('')}
+  </div>`;
+}
+
+// --- Partie ---
 function startRole(r) {
-  st = { role: r, chaos: 0, dignite: 50, lacrymo: 0, f: {} };
+  st = { role: r, chaos: 0, dignite: 50, lacrymo: 0, f: {}, inv: [...START_INV[r]],
+         clicks: 0, won: 0, lost: 0, events: 0, sinceEvent: 0, usedItems: 0, robbed: false, seenEvents: [], cur: null, lastSay: null };
+  START_FLAGS[r].forEach(f => (st.f[f] = true));
   pendingSay = null;
   show(ROLES[r].start);
 }
 
-function show(id) {
+function show(id, opts = {}) {
   let scene = S[id];
   if (!scene) { console.error('Scène manquante :', id); return; }
-  if (!scene.end) {
-    if (scene.enterFx) applyFx(scene.enterFx);
-    if (st.lacrymo >= 100) { id = 'e_cloud'; scene = S[id]; }
-    else if (st.dignite <= 0) { id = 'e_nodignity'; scene = S[id]; }
-  }
+  if (!scene.end && !opts.rerender && scene.enterFx) applyFx(scene.enterFx);
+  if (!scene.end) { const d = deathCheck(); if (d) { id = d; scene = S[id]; } }
+  st.cur = id;
+
   const app = document.getElementById('app');
   const hud = `<div class="hud">${STATS.map(([k, label]) =>
     `<div class="stat s-${k}">${label} ${st[k]}<div class="bar"><i style="width:${st[k]}%"></i></div></div>`).join('')}</div>`;
-  const say = pendingSay ? `<div class="say">${fmtInline(pendingSay)}</div>` : '';
+  const sayTxt = opts.rerender ? st.lastSay : pendingSay;
+  st.lastSay = sayTxt;
   pendingSay = null;
+  const say = sayTxt ? `<div class="say">${fmtInline(sayTxt)}</div>` : '';
 
   if (scene.end) {
-    unlock(id);
+    addTo('manif_endings', id);
+    addTo('manif_roles', st.role);
+    checkAch(id);
     const list = endingsFor(st.role);
     const unlocked = getUnlocked();
     const got = list.filter(([k]) => unlocked.includes(k)).length;
@@ -1415,9 +1679,10 @@ function show(id) {
       <h2>${scene.title}</h2>
       <div class="text">${fmt(scene.text)}</div>
       <div class="verdict">📺 ${verdict}</div>
+      <div class="recap">🖱️ ${st.clicks} décisions · 🎮 ${st.won} mini-jeu(x) gagné(s), ${st.lost} raté(s) · 🎲 ${st.events} événement(s) · 🎒 ${st.usedItems} objet(s) utilisé(s)</div>
       <div class="row">
         <button class="btn" id="again">Rejouer ${ROLES[st.role].emo}</button>
-        <button class="btn alt" id="menu">Changer de rôle</button>
+        <button class="btn alt" id="menu">Accueil</button>
       </div>
       <div class="progress">Fins débloquées (${ROLES[st.role].name}) : ${got}/${list.length}
         <div class="gallery">${list.map(([k, t]) => unlocked.includes(k) ? `<span>${EMOJI[k] || ''} ${t}</span>` : `<span class="locked">???</span>`).join('')}</div>
@@ -1430,41 +1695,236 @@ function show(id) {
 
   const choices = scene.choices.filter(c => !c.if || c.if(st));
   const text = typeof scene.text === 'function' ? scene.text(st) : scene.text;
-  app.innerHTML = `<div class="card">${hud}${say}
+  app.innerHTML = `<div class="card">${hud}${invHtml()}${say}
     <div class="scene-emo">${EMOJI[id] || '❓'}</div>
     <div class="who">${ROLES[st.role].emo} ${scene.who || ''}</div>
     <div class="text">${fmt(text)}</div>
     <div class="choices">${choices.map((c, i) =>
-      `<button class="choice${c.if ? ' special' : ''}" data-i="${i}"><span class="k">${i + 1}</span>${c.t}</button>`).join('')}</div>
+      `<button class="choice${c.if ? ' special' : ''}${c.game ? ' game' : ''}" data-i="${i}"><span class="k">${i + 1}</span>${c.t}</button>`).join('')}</div>
   </div>`;
   app.querySelectorAll('.choice').forEach(b => b.onclick = ev => choose(choices[+b.dataset.i], ev));
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  app.querySelectorAll('.item.use').forEach(b => b.onclick = ev => useItem(b.dataset.item, ev));
+  app.querySelectorAll('.item.story').forEach(b => b.onclick = () => toast(b.title));
+  if (!opts.rerender) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    maybeEvent();
+  }
 }
 
 function choose(c, ev) {
-  applyFx(c.fx, ev);
-  (c.set || []).forEach(f => (st.f[f] = true));
-  pendingSay = c.say || null;
-  show(typeof c.go === 'function' ? c.go(st) : c.go);
+  if (overlayOpen) return;
+  const proceed = extra => {
+    applyFx(c.fx, ev);
+    (c.set || []).forEach(f => (st.f[f] = true));
+    (c.give || []).forEach(giveItem);
+    st.clicks++;
+    st.sinceEvent++;
+    pendingSay = [extra, c.say].filter(Boolean).join('<br><br>') || null;
+    checkAch();
+    show(typeof c.go === 'function' ? c.go(st) : c.go);
+  };
+  if (!c.game) return proceed();
+  miniGame(c.game, win => {
+    const r = win ? c.game.win : c.game.lose;
+    st[win ? 'won' : 'lost']++;
+    applyFx(r.fx);
+    (r.set || []).forEach(f => (st.f[f] = true));
+    proceed(`🎮 ${r.say}`);
+  });
 }
 
+// --- Événements aléatoires ---
+function maybeEvent() {
+  if (st.clicks < 2 || st.sinceEvent < 2 || st.events >= 4 || Math.random() > 0.35) return;
+  const pool = EVENTS.filter((e, i) => !st.seenEvents.includes(i));
+  if (!pool.length) return;
+  const ev = pool[Math.floor(Math.random() * pool.length)];
+  st.seenEvents.push(EVENTS.indexOf(ev));
+  st.events++;
+  st.sinceEvent = 0;
+  const ov = openOverlay(`
+    <div class="ov-tag">🎲 ÉVÉNEMENT ALÉATOIRE</div>
+    <div class="ov-emo">${ev.emo}</div>
+    <p>${ev.text}</p>
+    <div class="choices">${ev.choices.map((c, i) => `<button class="choice" data-i="${i}">${c.t}</button>`).join('')}</div>`);
+  ov.querySelectorAll('.choice').forEach(b => b.onclick = e => {
+    const c = ev.choices[+b.dataset.i];
+    applyFx(c.fx, e);
+    (c.give || []).forEach(giveItem);
+    let msg = c.msg || '';
+    if (c.steal) {
+      if (st.inv.length) {
+        const k = st.inv.splice(Math.floor(Math.random() * st.inv.length), 1)[0];
+        st.robbed = true;
+        msg += ` 🐦 Tu perds : <b>${ITEMS[k].emo} ${ITEMS[k].name}</b>.`;
+      } else msg += " Ton sac est vide. On te regarde avec mépris.";
+    }
+    if (msg) toast(msg);
+    closeOverlay(ov);
+    checkAch();
+    const d = deathCheck();
+    show(d || st.cur, { rerender: !d });
+  });
+  checkAch();
+}
+
+// --- Overlay ---
+function openOverlay(html) {
+  overlayOpen = true;
+  const ov = document.createElement('div');
+  ov.className = 'overlay';
+  ov.innerHTML = `<div class="ov-card">${html}</div>`;
+  document.body.appendChild(ov);
+  return ov;
+}
+function closeOverlay(ov) { ov.remove(); overlayOpen = false; }
+
+// ============================================================
+//  MINI-JEUX
+// ============================================================
+function miniGame(g, done) {
+  const ov = openOverlay(`<div class="ov-tag">🎮 MINI-JEU</div><h3>${g.title}</h3><p class="hint">${g.hint || ''}</p><div class="mg"></div><div class="mg-res"></div>`);
+  const zone = ov.querySelector('.mg');
+  const finish = win => {
+    cleanup();
+    ov.querySelector('.mg-res').innerHTML = win ? '🎉 RÉUSSI !' : '💀 RATÉ !';
+    ov.querySelector('.mg-res').className = 'mg-res ' + (win ? 'win' : 'lose');
+    setTimeout(() => { closeOverlay(ov); done(win); }, 1300);
+  };
+  let cleanup = () => {};
+  ({ aim: aimGame, mash: mashGame, whack: whackGame })[g.type](zone, g, finish, fn => (cleanup = fn));
+}
+
+// Viser : arrêter le curseur dans la zone verte
+function aimGame(el, g, finish, setCleanup) {
+  const w = g.size || 16;
+  const left = 10 + Math.random() * (80 - w);
+  el.innerHTML = `<div class="aim"><div class="aim-zone" style="left:${left}%;width:${w}%"></div><div class="aim-cur"></div></div>
+    <button class="btn mg-btn">${g.btn || 'LANCER !'}</button><div class="hint">(ou barre d'espace)</div>`;
+  const cur = el.querySelector('.aim-cur');
+  let pos = 0, dir = 1, stopped = false, raf;
+  const speed = g.speed || 1.6;
+  const tick = () => {
+    pos += dir * speed;
+    if (pos >= 100 || pos <= 0) dir *= -1;
+    cur.style.left = pos + '%';
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    finish(pos >= left - 1 && pos <= left + w + 1);
+  };
+  const key = e => { if (e.code === 'Space') { e.preventDefault(); stop(); } };
+  el.querySelector('.mg-btn').onclick = stop;
+  document.addEventListener('keydown', key);
+  setCleanup(() => { cancelAnimationFrame(raf); document.removeEventListener('keydown', key); });
+}
+
+// Marteler : remplir la jauge avant la fin du temps
+function mashGame(el, g, finish, setCleanup) {
+  const time = g.time || 5;
+  el.innerHTML = `<div class="mash"><i></i></div><div class="timer">${time.toFixed(1)} s</div>
+    <button class="btn mg-btn big">${g.btn || 'CLIQUE !!!'}</button><div class="hint">(ou spamme la barre d'espace)</div>`;
+  const bar = el.querySelector('.mash i'), timer = el.querySelector('.timer');
+  let v = 0, t = time, over = false;
+  const hit = () => { if (over) return; v = Math.min(100, v + (g.power || 6)); if (v >= 100) { over = true; finish(true); } };
+  const iv = setInterval(() => {
+    t -= 0.05; v = Math.max(0, v - (g.decay || 0.6));
+    bar.style.width = v + '%';
+    timer.textContent = Math.max(0, t).toFixed(1) + ' s';
+    if (t <= 0 && !over) { over = true; finish(false); }
+  }, 50);
+  const key = e => { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) hit(); } };
+  el.querySelector('.mg-btn').onclick = hit;
+  document.addEventListener('keydown', key);
+  setCleanup(() => { clearInterval(iv); document.removeEventListener('keydown', key); });
+}
+
+// Attraper : cliquer les bonnes cibles, éviter les pièges
+function whackGame(el, g, finish, setCleanup) {
+  const need = g.need || 5, time = g.time || 9;
+  el.innerHTML = `<div class="score">🎯 0 / ${need}</div><div class="timer">${time} s</div><div class="grid">${'<button class="cell"></button>'.repeat(9)}</div>`;
+  const cells = [...el.querySelectorAll('.cell')], score = el.querySelector('.score'), timer = el.querySelector('.timer');
+  let pts = 0, t = time, over = false;
+  cells.forEach(c => c.onclick = () => {
+    if (over || !c.dataset.kind) return;
+    pts += c.dataset.kind === 'good' ? 1 : -1;
+    c.classList.add(c.dataset.kind === 'good' ? 'hit' : 'miss');
+    c.dataset.kind = '';
+    setTimeout(() => { c.textContent = ''; c.className = 'cell'; }, 200);
+    score.textContent = `🎯 ${Math.max(0, pts)} / ${need}`;
+    if (pts >= need) { over = true; finish(true); }
+  });
+  const spawn = setInterval(() => {
+    const free = cells.filter(c => !c.dataset.kind);
+    if (!free.length) return;
+    const c = free[Math.floor(Math.random() * free.length)];
+    const good = Math.random() < 0.6;
+    c.dataset.kind = good ? 'good' : 'bad';
+    c.textContent = good ? g.target : g.decoys[Math.floor(Math.random() * g.decoys.length)];
+    setTimeout(() => { if (c.dataset.kind) { c.dataset.kind = ''; c.textContent = ''; } }, g.stay || 950);
+  }, g.rate || 520);
+  const clock = setInterval(() => {
+    t--; timer.textContent = t + ' s';
+    if (t <= 0 && !over) { over = true; finish(false); }
+  }, 1000);
+  setCleanup(() => { clearInterval(spawn); clearInterval(clock); });
+}
+
+// ============================================================
+//  ACCUEIL
+// ============================================================
 function menu() {
   st = null;
   const unlocked = getUnlocked();
-  const total = Object.values(S).filter(v => v.end).length;
+  const ach = load('manif_ach');
+  const total = allEnds().length;
+  const got = unlocked.filter(id => S[id]).length;
+  const groups = [
+    ...Object.entries(ROLES).map(([r, R]) => [R.emo + ' ' + R.name, Object.keys(S).filter(k => S[k].end && S[k].role === r)]),
+    ['🌀 Fins universelles', Object.keys(S).filter(k => S[k].end && S[k].role === 'all')],
+  ];
   document.getElementById('app').innerHTML = `<div class="card">
     <h1>LA <span>MANIF</span></h1>
     <p class="sub">Un jeu narratif absolument pas subventionné par le ministère de l'Intérieur.</p>
     <p>Aujourd'hui, c'est jour de manif. Choisis ton camp. Chaque décision a des conséquences. La plupart sont stupides.</p>
     <div class="roles">${Object.entries(ROLES).map(([k, r]) =>
       `<button class="role" data-r="${k}"><span class="emo">${r.emo}</span><b>${r.name}</b><small>${r.blurb}</small></button>`).join('')}</div>
-    <div class="progress">🏆 Fins débloquées : ${unlocked.filter(id => S[id]).length}/${total}</div>
+    <div class="features">🎮 Mini-jeux · 🎲 Événements aléatoires · 🎒 Inventaire (clique sur un objet pour l'utiliser) · 🏅 Succès</div>
+  </div>
+
+  <div class="card home-sec">
+    <h2>🏆 Fins débloquées <small>${got}/${total}</small></h2>
+    <div class="pbar"><i style="width:${(got / total) * 100}%"></i></div>
+    ${groups.map(([name, ids]) => `
+      <h3>${name} <small>${ids.filter(i => unlocked.includes(i)).length}/${ids.length}</small></h3>
+      <div class="end-grid">${ids.map(i => unlocked.includes(i)
+        ? `<div class="end-tile"><span>${EMOJI[i] || '❓'}</span>${S[i].title}</div>`
+        : `<div class="end-tile locked"><span>🔒</span>???</div>`).join('')}</div>`).join('')}
+  </div>
+
+  <div class="card home-sec">
+    <h2>🏅 Succès <small>${ach.length}/${ACH.length}</small></h2>
+    <div class="pbar"><i style="width:${(ach.length / ACH.length) * 100}%"></i></div>
+    <div class="ach-grid">${ACH.map(([id, emo, title, desc]) => `
+      <div class="ach ${ach.includes(id) ? '' : 'locked'}"><span>${ach.includes(id) ? emo : '🔒'}</span><div><b>${title}</b><small>${desc}</small></div></div>`).join('')}</div>
+    <div class="row"><button class="btn alt small" id="reset">Effacer ma progression</button></div>
     <p class="disclaimer">Toute ressemblance avec des personnes existantes serait fortuite. Sauf l'oie. L'oie existe. Aucune matraque n'a été blessée pendant la conception de ce jeu (Gérard tient à le préciser).</p>
   </div>`;
   document.querySelectorAll('.role').forEach(b => b.onclick = () => startRole(b.dataset.r));
+  document.getElementById('reset').onclick = () => {
+    if (confirm('Effacer toutes les fins et tous les succès ?')) {
+      ['manif_endings', 'manif_ach', 'manif_roles'].forEach(k => localStorage.removeItem(k));
+      menu();
+    }
+  };
+  window.scrollTo({ top: 0 });
 }
 
 document.addEventListener('keydown', e => {
+  if (overlayOpen) return;
   const n = parseInt(e.key, 10);
   if (!n) return;
   const btn = document.querySelectorAll('.choice')[n - 1];
