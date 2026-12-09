@@ -62,6 +62,8 @@
   .stat.bump { animation: bump .5s; }
   @keyframes bump { 50% { transform: scale(1.08); background: var(--red); } }
 
+  .scene-emo { font-size: 64px; line-height: 1; margin: 4px 0 10px; display: inline-block; animation: wobble 2.5s ease-in-out infinite; }
+  @keyframes wobble { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) scale(1.08); } }
   .who { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; opacity: .7; }
   .say {
     background: var(--yellow); border: 2px dashed #000; padding: 12px 14px; margin-bottom: 18px;
@@ -975,6 +977,22 @@ const ROLES = {
   c: { name: 'Casseur', emo: '🧱', start: 'c_intro', blurb: "Kévin, 22 ans, master de philo, végan. Sa mère le croit à la BU." },
 };
 
+const EMOJI = {
+  p_intro: '🚐', p_briefing: '🪿', p_sandwich: '🥪', p_gerard: '🎷', p_front: '🥧', p_gerard_refuse: '🐝',
+  p_matraque: '📹', p_matraque_force: '🚲', p_lacrymo: '💜', p_rien: '🧘', p_sandwich_offer: '🐖', p_charge: '📣',
+  p_depute: '🎙️', p_josiane: '🦽', p_brioche: '🥐', p_enfance: '🐹', p_kebab: '🥙', p_tiktok: '💃', p_gerard_pardon: '🙏',
+  m_intro: '📦', m_cortege: '🎈', m_lfi: '🚩', m_ag: '🗳️', m_merguez: '🌭', m_blackbloc: '🎼', m_slogan: '📢',
+  m_lacry: '😭', m_pigeons: '🐦', m_nasse: '🚧', m_nego: '🚽',
+  c_intro: '🧥', c_target: '🎯', c_tag: '🎨', c_banque: '🏦', c_mcdo: '🍔', c_abribus: '🚏', c_quiche: '🥧',
+  c_mama: '📱', c_charge: '🏃', c_debat: '📚',
+  e_hero: '🏅', e_josiane: '🖼️', e_adopt: '👵', e_infiltre: '🪧', e_president: '🏛️', e_calin: '🤗', e_kebab: '🌯',
+  e_viral: '🧴', e_gerard_free: '🎷', e_gerard: '👑', e_depute_tweet: '⚖️', e_depute_garde: '🕶️',
+  e_ag: '♾️', e_pigeon: '🕊️', e_josiane_war: '🐢', e_chenille: '🐛', e_merguez: '💨', e_requiem: '⛪', e_sacred: '✨',
+  e_pipi: '💦', e_gav: '🃏', e_psy: '🛋️',
+  e_banquier: '💼', e_prive: '🍮', e_rouen: '📖', e_momo: '🔥', e_duo: '🚌', e_happy: '🧸', e_vador: '🔦',
+  e_foucault: '😴', e_disciple: '🎓', e_cloud: '☁️', e_nodignity: '🌴',
+};
+
 const VERDICTS = [
   [s => s.chaos >= 60, "Le ministère de l'Intérieur a ouvert un dossier à ton nom. Il s'appelle « LOL »."],
   [s => s.lacrymo >= 60, "Tes poumons ont déposé une plainte contre toi."],
@@ -1062,6 +1080,7 @@ function show(id) {
     const verdict = VERDICTS.find(([c]) => c(st))[1];
     app.innerHTML = `<div class="card">${hud}${say}
       <div class="end-stamp">FIN — ${ROLES[st.role].name.toUpperCase()}</div>
+      <div class="scene-emo">${EMOJI[id] || '❓'}</div>
       <h2>${scene.title}</h2>
       <div class="text">${fmt(scene.text)}</div>
       <div class="verdict">📺 ${verdict}</div>
@@ -1070,7 +1089,7 @@ function show(id) {
         <button class="btn alt" id="menu">Changer de rôle</button>
       </div>
       <div class="progress">Fins débloquées (${ROLES[st.role].name}) : ${got}/${list.length}
-        <div class="gallery">${list.map(([k, t]) => unlocked.includes(k) ? `<span>${t}</span>` : `<span class="locked">???</span>`).join('')}</div>
+        <div class="gallery">${list.map(([k, t]) => unlocked.includes(k) ? `<span>${EMOJI[k] || ''} ${t}</span>` : `<span class="locked">???</span>`).join('')}</div>
       </div></div>`;
     document.getElementById('again').onclick = () => startRole(st.role);
     document.getElementById('menu').onclick = menu;
@@ -1081,6 +1100,7 @@ function show(id) {
   const choices = scene.choices.filter(c => !c.if || c.if(st));
   const text = typeof scene.text === 'function' ? scene.text(st) : scene.text;
   app.innerHTML = `<div class="card">${hud}${say}
+    <div class="scene-emo">${EMOJI[id] || '❓'}</div>
     <div class="who">${ROLES[st.role].emo} ${scene.who || ''}</div>
     <div class="text">${fmt(text)}</div>
     <div class="choices">${choices.map((c, i) =>
