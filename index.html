@@ -131,6 +131,8 @@ const TICKER = [
   "Un député LFI appelle à « l'insurrection citoyenne » depuis la banquette arrière de sa voiture avec chauffeur",
   "L'AG de Tolbiac vote depuis 2018 sur la question de savoir s'il faut voter",
   "Un tag « ACAB » mal orthographié relance le débat sur l'Éducation nationale",
+  "Un pigeon nommé Marcel aurait pris le commandement d'une compagnie de CRS",
+  "Un Vélib' sauvage aperçu au galop rue Oberkampf",
   "LFI dépose 14 000 amendements pour renommer la Préfète (une oie) « camarade oie »",
 ];
 
@@ -231,8 +233,8 @@ Le casseur esquive avec une grâce de danseuse étoile (8 ans de classique, sa m
 
 Hélène, la journaliste, hurle : « On vient de recevoir un coup de matraque en direct, c'est inédit, on va débattre de ça avec nos 14 experts ! »`,
   choices: [
-    { t: "Faire un petit coucou à la caméra", go: 'p_charge', set: ['viral', 'bfm'], fx: { chaos: 15 } },
-    { t: "Affirmer que c'est la caméra qui t'a agressé", go: 'p_charge', set: ['bfm'], fx: { chaos: 10, dignite: -20 },
+    { t: "Faire un petit coucou à la caméra", go: 'p_midi', set: ['viral', 'bfm'], fx: { chaos: 15 } },
+    { t: "Affirmer que c'est la caméra qui t'a agressé", go: 'p_midi', set: ['bfm'], fx: { chaos: 10, dignite: -20 },
       say: "Hélène : « La caméra serait donc à l'origine de l'agression, on attend la version de la caméra. » Le caméraman est placé en garde à vue. La caméra aussi." },
   ],
 });
@@ -244,7 +246,7 @@ sc('p_matraque_force', {
 Tu frappes... **une borne Vélib'.** Elle se met à sonner. Un vélo se détache, roule tout seul et disparaît dans la foule, libre, comme un cheval sauvage dans un western.
 
 Gérard ne te parle plus. Il fait la gueule. Une matraque qui fait la gueule, c'est lourd. Littéralement.`,
-  choices: [{ t: "Continuer ta journée avec une matraque qui boude", go: 'p_charge', set: ['gerard_angry'] }],
+  choices: [{ t: "Continuer ta journée avec une matraque qui boude", go: 'p_midi', set: ['gerard_angry'] }],
 });
 
 sc('p_lacrymo', {
@@ -257,8 +259,8 @@ Mais quelque chose cloche : ça sent la lavande. Suite aux coupes budgétaires, 
 
 Toute ta compagnie se met à pleurer. Pas à cause du gaz. À cause des souvenirs. Didier parle de son père. Le commandant avoue qu'il voulait être fleuriste.`,
   choices: [
-    { t: "Pleurer aussi. Tu l'as bien mérité.", go: 'p_charge', set: ['emotional'], fx: { lacrymo: 40, dignite: -5 } },
-    { t: "En lancer une deuxième pour « équilibrer »", go: 'p_charge', set: ['emotional'], fx: { lacrymo: 70, chaos: 15 },
+    { t: "Pleurer aussi. Tu l'as bien mérité.", go: 'p_midi', set: ['emotional'], fx: { lacrymo: 40, dignite: -5 } },
+    { t: "En lancer une deuxième pour « équilibrer »", go: 'p_midi', set: ['emotional'], fx: { lacrymo: 80, chaos: 15 },
       say: "Tu équilibres. Ça n'équilibre rien. Tes poumons sont désormais une Yankee Candle." },
   ],
 });
@@ -273,9 +275,9 @@ Le casseur attend un coup qui ne vient pas. Il est désemparé. Toute sa constru
 
 Il s'assoit à côté de toi sur le trottoir. Il s'appelle **Kévin**. 22 ans, master de philo, sa mère pense qu'il est à la BU.`,
   choices: [
-    { t: "Parler de Foucault avec lui", go: 'p_charge', set: ['kevin_friend'], fx: { dignite: 10 },
+    { t: "Parler de Foucault avec lui", go: 'p_midi', set: ['kevin_friend'], fx: { dignite: 10 },
       say: "Vous parlez de Foucault 40 minutes. Tu n'as rien compris, mais tu hoches la tête avec une intensité qui impressionne Kévin." },
-    { t: "Lui demander la recette de la quiche", go: 'p_charge', set: ['kevin_friend'], fx: { chaos: -5 },
+    { t: "Lui demander la recette de la quiche", go: 'p_midi', set: ['kevin_friend'], fx: { chaos: -5 },
       say: "« Tofu soyeux, levure maltée, et la haine de l'État. » Tu notes. Ta mère va adorer." },
   ],
 });
@@ -291,7 +293,7 @@ Silence.
 « ...Mais c'est du jambon volé à un flic, donc c'est de l'expropriation. Ça compte pas. »
 
 Il mange. Il pleure. « C'est le meilleur truc que j'ai mangé depuis 2021. » Il s'appelle **Kévin**. Vous êtes désormais liés par le porc.`,
-  choices: [{ t: "Lui taper dans le dos (pas avec Gérard)", go: 'p_charge', set: ['kevin_friend'], fx: { dignite: 10 } }],
+  choices: [{ t: "Lui taper dans le dos (pas avec Gérard)", go: 'p_midi', set: ['kevin_friend'], fx: { dignite: 10 } }],
 });
 
 sc('p_charge', {
@@ -309,6 +311,11 @@ Devant toi, la foule. Et au milieu, une mamie de 74 ans avec un déambulateur co
     { t: "Faire une danse TikTok avec ton bouclier", if: s => s.f.viral, go: 'p_tiktok' },
     { t: "Supplier Gérard de te pardonner, à genoux", if: s => s.f.gerard_angry, go: 'p_gerard_pardon' },
     { t: "Interpeller le député LFI qui fait un live Twitch sur un camion", go: 'p_depute' },
+    { t: "Laisser Gérard s'adresser à la foule", if: s => s.f.gerard_public, go: 'e_gerard_tribun' },
+    { t: "Laisser le pigeon commander la charge", if: s => s.f.pigeon_orders, go: 'e_pigeon_cop' },
+    { t: "Déclamer ton rapport en alexandrins au mégaphone", if: s => s.f.poete, go: 'e_academie' },
+    { t: "Donner tes ordres à la radio (branchée sur la sono LFI)", if: s => s.f.radio_lfi, go: 'e_radio' },
+    { t: "Monter sur le camion LFI avec ton badge tout neuf", if: s => s.f.infiltre_lfi, go: 'e_depute_garde' },
   ],
 });
 
@@ -535,15 +542,15 @@ Une grenade lacrymo roule à tes pieds en tournoyant comme une toupie maléfique
 Autour de toi, c'est la débandade. Un street-medic crie « SÉRUM PHY ! » en jetant des dosettes comme des bonbons au carnaval.`,
   enterFx: { lacrymo: 30 },
   choices: [
-    { t: "Sérum phy dans les yeux, comme un·e pro", go: 'm_nasse', fx: { dignite: 5, lacrymo: -10 } },
-    { t: "Te frotter un citron sur le visage (conseil de ton oncle)", go: 'm_nasse', fx: { lacrymo: 20 },
+    { t: "Sérum phy dans les yeux, comme un·e pro", go: 'm_soin', fx: { dignite: 5, lacrymo: -10 } },
+    { t: "Te frotter un citron sur le visage (conseil de ton oncle)", go: 'm_soin', fx: { lacrymo: 20 },
       say: "Le citron n'a jamais marché. Ton oncle est un menteur. Tu pleures du jus de citron. Tu sens la tarte." },
-    { t: "Renvoyer la grenade d'un coup de pied", go: 'm_nasse', fx: { chaos: 15 },
+    { t: "Renvoyer la grenade d'un coup de pied", go: 'm_soin', fx: { chaos: 15 },
       say: "Tu shootes. **Lucarne.** La grenade atterrit dans le car de CRS n°3, où un certain Didier dormait. Les ultras du PSG présents dans le cortège entonnent un chant à ta gloire." },
-    { t: "Lancer le pavé de la chorale", if: s => s.f.pave, go: 'm_nasse', fx: { dignite: -10 },
+    { t: "Lancer le pavé de la chorale", if: s => s.f.pave, go: 'm_soin', fx: { dignite: -10 },
       say: "Le pavé s'envole... et retombe sur ton pied. C'était un pavé en mousse, pour la mise en scène. Tu as mal quand même, par principe." },
     { t: "« PIGEONS ! À L'ATTAQUE ! »", if: s => s.f.pigeons, go: 'm_pigeons' },
-    { t: "Faire le mort", go: 'm_nasse', fx: { lacrymo: 25 },
+    { t: "Faire le mort", go: 'm_soin', fx: { lacrymo: 50 },
       say: "Tu fais le mort si bien qu'un street-medic te déclare décédé·e, puis ressuscité·e, puis te facture 12 €." },
   ],
 });
@@ -557,7 +564,7 @@ Ils ne font pas de dégâts. **Ils font caca.** Beaucoup. De façon coordonnée.
 La ligne recule. Depuis son balcon, la Préfète de Police (une oie) observe ses lointains cousins avec un mélange de fierté et de haine.`,
   choices: [
     { t: "Te proclamer souverain·e des pigeons", go: 'e_pigeon', fx: { chaos: 20 } },
-    { t: "Rendre leur liberté aux pigeons", go: 'm_nasse', fx: { dignite: 15 },
+    { t: "Rendre leur liberté aux pigeons", go: 'm_soin', fx: { dignite: 15 },
       say: "Les pigeons repartent. L'un d'eux reste un instant sur ton épaule. Il t'a compris·e. Puis il te chie dessus. Pour la route." },
   ],
 });
@@ -578,6 +585,11 @@ En face de toi, un CRS de 52 ans dont la matraque semble... te faire un clin d'�
     { t: "Laisser parler les 7 merguez", if: s => s.f.merguez7, go: 'e_merguez' },
     { t: "Entonner le Requiem avec la chorale", if: s => s.f.choir, go: 'e_requiem' },
     { t: "Brandir la Merguez Sacrée", if: s => s.f.sacred, go: 'e_sacred' },
+    { t: "Siffler ton Vélib' sauvage", if: s => s.f.velib, go: 'e_velib' },
+    { t: "Lancer un live : t'es une star depuis BFM", if: s => s.f.star, go: 'e_star' },
+    { t: "Appeler Kévin. Il a un plan.", if: s => s.f.kevin, go: 'e_evasion' },
+    { t: "Attendre Josiane et le Vélib'", if: s => s.f.josiane_velib, go: 'e_cavalerie' },
+    { t: "Révéler le secret de 1995 au mégaphone", if: s => s.f.secret1995, go: 'e_1995' },
   ],
 });
 
@@ -717,9 +729,9 @@ Tu ne peux pas ne pas répondre. Personne ne peut ne pas répondre à sa mère.
 
 Derrière toi, au loin, une ligne de CRS se met en marche. Le sol commence à trembler.`,
   choices: [
-    { t: "« Je suis à la BU, maman. »", go: 'c_charge',
+    { t: "« Je suis à la BU, maman. »", go: 'c_starbucks',
       say: "Pile à ce moment, un CRS hurle « DISPERSEZ-VOUS ! » au mégaphone. Ta mère : « Ils sont bruyants à la BU. » Elle y croit. Elle y croit toujours. C'est ça le plus triste." },
-    { t: "« Maman. Je suis en train de renverser le capitalisme. »", go: 'c_charge', fx: { dignite: 10 },
+    { t: "« Maman. Je suis en train de renverser le capitalisme. »", go: 'c_starbucks', fx: { dignite: 10 },
       say: "« Mets ton bonnet alors. Et rentre avant 19h, y a des lasagnes. »" },
     { t: "Passer le téléphone au CRS qui arrive", go: 'e_prive' },
   ],
@@ -727,11 +739,12 @@ Derrière toi, au loin, une ligne de CRS se met en marche. Le sol commence à tr
 
 sc('c_charge', {
   who: 'Boulevard Voltaire — LA CHARGE',
-  text: `La charge. 200 CRS. Le sol tremble. Les pigeons décollent. Un ballon de la CGT explose quelque part.
+  text: `La charge. 200 CRS. Les grenades pleuvent. Le sol tremble. Les pigeons décollent. Un ballon de la CGT explose quelque part.
 
 Tu as trois secondes pour décider de ta vie.
 
 Tu repenses à Deleuze. **Deleuze ne t'aide pas.**`,
+  enterFx: { lacrymo: 40 },
   choices: [
     { t: "Courir. Courir comme jamais.", go: 'e_rouen' },
     { t: "Plonger dans le kebab « Chez Momo », zone neutre ONU", go: 'e_momo' },
@@ -739,6 +752,11 @@ Tu repenses à Deleuze. **Deleuze ne t'aide pas.**`,
     { t: "« JOSIANE, MAINTENANT ! »", if: s => s.f.josiane, go: 'e_duo' },
     { t: "Brandir la figurine du Happy Meal comme un talisman", if: s => s.f.happy, go: 'e_happy' },
     { t: "« JE SUIS TON PÈRE. »", if: s => s.f.vador, go: 'e_vador' },
+    { t: "« Thierry, à toi de jouer. »", if: s => s.f.thierry, go: 'e_thierry' },
+    { t: "Lancer ton latte au lait d'avoine sur la ligne", if: s => s.f.latte, go: 'e_starbucks' },
+    { t: "Appeler les 48 personnes à qui tu as donné un muffin", if: s => s.f.robin, go: 'e_robin' },
+    { t: "Soutenir ton mémoire face aux CRS", if: s => s.f.memoire, go: 'e_memoire' },
+    { t: "Appliquer le plan malin", if: s => s.f.plan, go: 'e_plan' },
   ],
 });
 
@@ -756,6 +774,223 @@ Tu es en train de perdre un débat contre une matraque. En direct sur BFM.`,
   choices: [
     { t: "Dégainer Foucault. Ultime recours.", go: 'e_foucault' },
     { t: "Admettre ta défaite", go: 'e_disciple' },
+  ],
+});
+
+// ------------------------------------------------------------
+//  ACTE 2 — POLICIER
+// ------------------------------------------------------------
+sc('p_midi', {
+  who: 'Car n°3 — 12h00 — Pause déj',
+  text: s => `La charge est reportée : le commandant a faim. Retour au car.
+
+Didier mange une boîte de thon à même la boîte${s.f.sandwich ? ', en te fixant, sans cligner des yeux' : ''}. Le commandant mange une salade de lentilles en silence. Personne n'ose lui dire qu'il en a sur la moustache.
+
+L'oie passe la tête par la fenêtre. Elle exige un **rapport écrit de la matinée**, « avant 12h30, sinon HONK ».
+
+Tu as une feuille, un Bic quatre couleurs et vingt minutes.`,
+  choices: [
+    { t: "Rédiger le rapport en alexandrins", go: 'p_helene', set: ['poete'], fx: { dignite: 5 },
+      say: "« Ce matin, sur la place, une quiche m'a frappé / Lorraine et sans œufs, mon cœur fut bouleversé. » L'oie lit. L'oie pleure. L'oie mange la feuille." },
+    { t: "Appeler ton ex-femme n°2 pour lui dire que tu passes à la télé", go: 'p_helene', fx: { dignite: -10 },
+      say: "« Jean-Michel, il est midi, je suis au travail et on a divorcé en 2011. » Elle raccroche. Puis elle rappelle. « T'étais sur quelle chaîne ? »" },
+    { t: "Faire une belote avec Didier", if: s => !s.f.sandwich, go: 'p_helene', fx: { dignite: 5 },
+      say: "Didier gagne 14 parties d'affilée. Il triche. Tu le sais. Il sait que tu sais. C'est ça, l'amitié." },
+    { t: "Tenter de te réconcilier avec Didier", if: s => s.f.sandwich, go: 'p_helene', fx: { dignite: -10 },
+      say: "Didier te tend une feuille. C'est une facture : « 1/2 jambon-beurre : 4,20 €. Préjudice moral : 3 000 €. Intérêts de retard : à vie. »" },
+  ],
+});
+
+sc('p_helene', {
+  who: 'Devant le car — 12h40 — DIRECT',
+  text: `Tu sors fumer une cigarette (tu as arrêté en 2009, c'est celle de Didier).
+
+**Hélène de BFM** surgit d'un buisson avec son cameraman. Elle a les yeux rouges. Elle n'a pas dormi depuis 2017.
+
+« Brigadier, on est en direct, 3 millions de personnes vous regardent. Une question simple : est-ce que la situation est maîtrisée ? »
+
+Derrière toi, une poubelle brûle. Puis une deuxième. Puis une trottinette, qui hurle.`,
+  choices: [
+    { t: "« La situation est parfaitement maîtrisée. »", go: 'p_pigeon', fx: { chaos: 10 },
+      say: "Pendant que tu le dis, un abribus entier passe derrière toi, porté par douze casseurs et une mamie. Le bandeau BFM affiche : « LA SITUATION EST PARFAITEMENT MAÎTRISÉE ». C'est le mème de l'année." },
+    { t: "Présenter Gérard à la France", go: 'p_pigeon', set: ['gerard_public'],
+      say: "Tu tends Gérard vers le micro. Silence. Puis Gérard dit : « Bonjour la France. » Le soir même, débat sur le plateau : « Faut-il donner le droit de vote aux matraques ? »" },
+    { t: "T'enfuir dans un Monoprix", go: 'p_pigeon', fx: { dignite: -10 },
+      say: "Tu te caches au rayon surgelés pendant 40 minutes. Tu ressors avec des cordons bleus et une carte de fidélité. Hélène t'attendait devant la porte. Elle n'a pas bougé. Elle ne bouge jamais." },
+  ],
+});
+
+sc('p_pigeon', {
+  who: 'Rue de la Roquette — 13h10',
+  text: `Tu poses ton talkie sur le capot pour refaire tes lacets.
+
+Un pigeon atterrit. Il te regarde. Il prend le talkie dans son bec. Il s'envole.
+
+Dix secondes plus tard, sur la fréquence de toute la compagnie : **« ROUCOULOU. ROU. ROUUUU. »**
+
+Et les collègues... obéissent. Une section part à gauche. Une autre s'assoit. Didier se met à picorer.
+
+Au passage, le vent ramène un reste de nuage lavande. Ça pique encore un peu.`,
+  enterFx: { lacrymo: 20 },
+  choices: [
+    { t: "Poursuivre le pigeon à travers la manif", go: 'p_poursuite' },
+    { t: "Négocier avec des miettes de Babybel", go: 'p_charge', set: ['pigeon_orders'],
+      say: "Le pigeon accepte. Tu deviens son aide de camp. Il roucoule, tu traduis. Personne ne voit la différence avec le commandant." },
+    { t: "Laisser faire. Honnêtement, il commande mieux que le commandant.", go: 'p_charge', set: ['pigeon_orders'], fx: { chaos: 10 },
+      say: "Sous le commandement du pigeon, la compagnie fait sa meilleure matinée depuis 1997. Zéro blessé. Trois goélands interpellés." },
+  ],
+});
+
+sc('p_poursuite', {
+  who: 'Carré LFI — 13h25 — Course-poursuite',
+  text: `Tu cours derrière le pigeon. Il plonge dans le carré LFI. Tu plonges aussi.
+
+Tu traverses un drapeau, une sono et un tract de 14 pages, et tu atterris sur **Alix** (cheveux bleus, gourde ACAB). Le pigeon s'est posé sur sa tête.
+
+« Tu oses toucher à Marcel ? Marcel milite depuis trois ans. Il a sa carte. »
+
+Le pigeon te montre sa carte. C'est vrai.`,
+  choices: [
+    { t: "Demander pardon à Marcel", go: 'p_charge', set: ['radio_lfi'], fx: { dignite: 10 },
+      say: "Marcel accepte tes excuses et te rend le talkie. Il a juste changé la fréquence. Désormais, tout ce que tu dis à la radio sort sur le camion sono LFI." },
+    { t: "Arrêter Marcel pour vol de matériel", go: 'p_charge', fx: { chaos: 15 },
+      say: "Tu menottes un pigeon. Les menottes sont trop grandes. Il s'envole avec. Le carré scande « LI-BÉ-REZ MAR-CEL ! » jusqu'au soir. Un député dépose une question écrite." },
+    { t: "Prendre la carte du parti toi aussi, pour infiltrer", go: 'p_charge', set: ['infiltre_lfi'],
+      say: "Alix te fait remplir un formulaire. Tu cotises 5 €. Tu es désormais insoumis. Tu ne sais pas ce que ça implique, mais tu as un badge." },
+  ],
+});
+
+// ------------------------------------------------------------
+//  ACTE 2 — MANIFESTANT·E
+// ------------------------------------------------------------
+sc('m_soin', {
+  who: 'Poste de street-medics — 14h30',
+  text: `Tu échoues au poste des street-medics : une table pliante, une glacière, et **Ginette**, 68 ans, infirmière à la retraite.
+
+Ginette est l'ex-femme de Jean-Pierre, celui du stand merguez. Ils ne se parlent plus depuis 1995. Personne ne sait ce qui s'est passé en 1995.
+
+Elle te rince les yeux au Maalox dilué, une technique « transmise par les Anciens ».`,
+  choices: [
+    { t: "Demander ce qui s'est passé en 1995", go: 'm_bfm', set: ['secret1995'],
+      say: "Ginette baisse la voix : « Il avait une merguez. La Sacrée. Il ne l'a jamais partagée avec moi. » Tu détiens maintenant un secret d'État syndical." },
+    { t: "Aider Ginette à soigner les blessés", go: 'm_bfm', fx: { dignite: 10, lacrymo: -15 },
+      say: "Tu soignes 14 personnes, deux CRS, un pigeon et un bichon. Le bichon s'appelle Kévin. Il appartient à un CRS. Le monde est petit." },
+    { t: "Voler du Maalox pour le revendre au marché noir", go: 'm_bfm', fx: { chaos: 10, dignite: -15 },
+      say: "Le Maalox part à 40 € la dose sur le boulevard Voltaire. En 20 minutes tu te fais 600 €. Le capitalisme t'a eu·e de l'intérieur." },
+  ],
+});
+
+sc('m_bfm', {
+  who: 'Boulevard Voltaire — 14h55 — EN DIRECT',
+  text: `Hélène de BFM te met un micro sous le nez. Elle a des cernes jusqu'aux genoux.
+
+« Vous êtes en direct. Une phrase pour les Français. »
+
+3 millions de personnes. Ta mère. Ton ex. Ton patron (tu es intermittent·e, tu n'as pas de patron, mais quand même).`,
+  choices: [
+    { t: "Une phrase profonde, qui restera", go: 'm_velib', set: ['star'], fx: { dignite: 10 },
+      say: "« La lacrymo pique, mais la réforme pique plus. » Silence. Hélène pleure. Ta phrase est imprimée sur des t-shirts avant 15h." },
+    { t: "« Coucou maman ! »", go: 'm_velib', fx: { dignite: -10 },
+      say: "Ta mère t'appelle immédiatement : « T'es mal coiffé·e. »" },
+    { t: "Faire la promo de ta boutique Etsy de bougies artisanales", go: 'm_velib', fx: { chaos: 5 },
+      say: "« Bougies parfum Lacrymo, 24 €, lien en bio. » Rupture de stock en 4 minutes. Hélène en achète trois." },
+  ],
+});
+
+sc('m_velib', {
+  who: 'Rue Oberkampf — 15h05',
+  text: `Un Vélib' passe devant toi. **Tout seul.** Personne dessus.
+
+Il roule doucement, fièrement, comme un cheval sauvage. Il s'arrête. Il te regarde (si un vélo peut regarder). Sur son guidon, un sticker : *« LIBÉRÉ PAR UN CRS, 11H40 »*.
+
+Il hennit. (Le Vélib' hennit.) Derrière lui, une nouvelle grenade lacrymo roule tranquillement sur le trottoir.`,
+  enterFx: { lacrymo: 20 },
+  choices: [
+    { t: "L'apprivoiser avec un bout de merguez", go: 'm_momo', set: ['velib'],
+      say: "Il mange la merguez (le Vélib' mange). Il te laisse monter. Tu as un destrier." },
+    { t: "Le donner à Josiane, elle en a plus besoin que toi", go: 'm_momo', set: ['josiane_velib'], fx: { dignite: 10 },
+      say: "Josiane l'enfourche en criant « YIHAAA » et disparaît dans un nuage de lacrymo. Tu la reverras." },
+    { t: "L'ignorer. Tu as assez vécu pour aujourd'hui.", go: 'm_momo' },
+  ],
+});
+
+sc('m_momo', {
+  who: 'Chez Momo — 15h20 — Zone neutre ONU',
+  text: `Tu entres Chez Momo pour reprendre des forces.
+
+Au fond, un jeune en k-way pleure dans une galette végane. Tote bag *« Sauvons les abeilles »*. C'est **Kévin**. Sa mère vient de l'appeler.
+
+Il te raconte tout : la vitrine qui ne casse pas, le McDo, Deleuze. Momo pose deux thés à la menthe sur la table. « C'est la maison. Aujourd'hui tout le monde pleure. »`,
+  choices: [
+    { t: "Consoler Kévin", go: 'm_nasse', set: ['kevin'], fx: { dignite: 5 },
+      say: "Kévin se mouche dans ta pancarte. Il te promet que si tu as besoin de lui, il sera là. Il a « un plan ». Il a toujours un plan. Ils ne marchent jamais." },
+    { t: "Lui expliquer que casser des trucs, ça sert à rien", go: 'm_nasse',
+      say: "Kévin te cite Deleuze. Tu lui cites ta grand-mère. Ta grand-mère gagne." },
+    { t: "Lui piquer sa galette pendant qu'il pleure", go: 'm_nasse', fx: { chaos: 5, dignite: -10 },
+      say: "Elle est au tofu. Tu regrettes immédiatement. Momo te regarde avec une déception immense. Tu es banni·e de la zone neutre pour 24h." },
+  ],
+});
+
+// ------------------------------------------------------------
+//  ACTE 2 — CASSEUR
+// ------------------------------------------------------------
+sc('c_starbucks', {
+  who: 'Starbucks Bastille — 13h15 — Planque',
+  text: `Tu te planques dans le Starbucks. Le seul endroit où personne ne viendra chercher un anticapitaliste.
+
+Le barista demande ton prénom. Tu dis « Kévin ». Il écrit **« Kévinn le Rebel »**.
+
+Bastien commande un Frappuccino caramel. Personne ne commente. Il y a des limites que même le black bloc ne franchit pas.
+
+Sur l'écran au-dessus du comptoir, BFM diffuse ta tête floutée. Mal floutée. On voit très bien ton tote bag.`,
+  choices: [
+    { t: "Commander un latte au lait d'avoine (pour la cause)", go: 'c_thierry', set: ['latte'],
+      say: "6,80 €. Pour la cause. Tu postes une story « en planque ». 400 likes, dont ta mère." },
+    { t: "Distribuer tous les muffins de la vitrine au peuple", go: 'c_thierry', set: ['robin'], fx: { chaos: 15 },
+      say: "Tu distribues 48 muffins aux passants. Le manager appelle la police. La police arrive. Elle prend un muffin. Elle repart." },
+    { t: "Profiter du wifi pour avancer ton mémoire sur Deleuze", go: 'c_thierry', set: ['memoire'], fx: { dignite: 10 },
+      say: "Tu écris 12 pages. Elles sont excellentes. Ton directeur de mémoire t'envoie un mail : « Enfin. Mais où êtes-vous ? On entend des sirènes. »" },
+  ],
+});
+
+sc('c_thierry', {
+  who: 'Ruelle — 13h40 — Révélation',
+  text: `Dans la ruelle, le flic infiltré (casquette « POLICE » à l'envers) t'attrape par la manche. Il tremble.
+
+« Kévin. Faut que je te dise un truc. Je m'appelle **Thierry**. Je suis... je suis flic. »
+
+Tout le groupe le savait. C'était écrit sur sa casquette. Et dans son dos. Et sur son sac.
+
+« Mais j'ai lu ton mémoire. Il traînait sur le wifi du Starbucks. Kévin... je crois que je suis anarchiste. »`,
+  choices: [
+    { t: "Accueillir Thierry dans le groupe", go: 'c_ag', set: ['thierry'], fx: { dignite: 5 },
+      say: "Thierry retourne sa casquette. Maintenant il y a écrit « ECILOP ». Il pense que c'est un excellent déguisement." },
+    { t: "Le démasquer publiquement", go: 'c_ag', fx: { chaos: 10 },
+      say: "Tu cries « C'EST UN FLIC ! ». Personne ne réagit. Tout le monde le savait. Thierry pleure. Alix lui tend un mouchoir et un tract." },
+    { t: "Lui demander d'appeler ta mère pour confirmer que tu es à la BU", go: 'c_ag', fx: { dignite: -5 },
+      say: "« Bonjour madame, Police nationale. Je confirme que votre fils est à la bibliothèque. » Ta mère est rassurée. Tu as un alibi officiel, signé par l'État." },
+  ],
+});
+
+sc('c_ag', {
+  who: 'AG sauvage sous un porche — 14h10',
+  text: `Alix convoque une AG d'urgence sous un porche. Ordre du jour : « Stratégie pour la charge ». Durée prévue : 10 minutes. Durée réelle : on verra.
+
+Bastien propose de casser un Starbucks. Tu regardes ton gobelet. Silence.
+
+Alix propose d'abord un tour de « météo intérieure ». Thierry prend des notes, par habitude. Une grenade lacrymo roule sous le porche. Personne ne bouge : on ne quitte pas une AG en cours.`,
+  enterFx: { lacrymo: 30 },
+  choices: [
+    { t: "Respirer la lacrymo à fond pour « éprouver la répression dans ta chair »", go: 'c_charge', fx: { lacrymo: 40, dignite: -5 },
+      say: "Tu inspires profondément. Tes poumons envoient une lettre de démission. Alix trouve ça « très engagé »." },
+    { t: "Proposer de casser le Starbucks où tu viens de boire ton latte", if: s => s.f.latte, go: 'c_charge', fx: { dignite: -25, chaos: 10 },
+      say: "Tout le monde regarde ton gobelet « Kévinn le Rebel ». Bastien, lui, cache son Frappuccino. Le vote est reporté à une AG ultérieure sur « l'hypocrisie militante »." },
+    { t: "Proposer un plan d'attaque vraiment malin", go: 'c_charge', set: ['plan'],
+      say: "Ton plan : « On fait semblant de partir, puis on revient. » Adopté à 4 voix contre 2 et une abstention (Thierry, qui ne sait pas s'il a le droit de voter)." },
+    { t: "Proposer d'aller tous manger chez Momo", go: 'c_charge', fx: { dignite: 5 },
+      say: "Motion adoptée à l'unanimité en 4 secondes. Record historique. Alix est sous le choc : iel ne savait pas que c'était possible." },
+    { t: "Faire ta météo intérieure en toute sincérité", go: 'c_charge', fx: { dignite: 10 },
+      say: "« Aujourd'hui, mon intérieur est... une vitrine qui ne casse pas. » Tout le monde pleure. Même la gourde d'Alix." },
   ],
 });
 
@@ -957,6 +1192,96 @@ Gérard te prend comme disciple. Pendant quatre ans, tu étudies à ses côtés.
 
 Mention très honorable avec félicitations du jury. Le jury était composé de trois matraques et d'une oie.`);
 
+// Fins de l'acte 2
+END('e_gerard_tribun', 'p', 'Gérard, tribun du peuple',
+`Tu lèves Gérard au-dessus de la foule. Gérard parle. Sa voix porte jusqu'à Bastille.
+
+« Je suis un bâton. J'ai frappé des gens pendant 27 ans. Aujourd'hui, je demande pardon. »
+
+40 000 manifestants et 800 CRS pleurent ensemble. Gérard fonde le **Parti du Bâton Raisonnable**. 12 % aux européennes. Il refuse toute alliance. Tu es son attaché de presse. Tu portes ses discours, et tu le portes lui.`);
+END('e_pigeon_cop', 'p', 'Commandant Pigeon',
+`Le pigeon prend la tête de la charge. 200 CRS le suivent au pas de course.
+
+Il charge... **vers une boulangerie.** 200 CRS mettent à sac une boulangerie pour des miettes. Le boulanger applaudit : il n'avait jamais fait un tel chiffre.
+
+Le pigeon est promu commandant. Tu es son adjoint. Tu as des miettes sur l'uniforme à vie. L'oie démissionne par jalousie.`);
+END('e_academie', 'p', 'L\'Immortel',
+`Tu déclames ton rapport en alexandrins au mégaphone. 40 000 personnes se taisent. Même la sono LFI se coupe d'elle-même.
+
+L'Académie française t'élit le mois suivant. **Ton épée d'académicien, c'est Gérard.** Il est enfin respecté.
+
+Ton premier travail : faire entrer le mot « honk » dans le dictionnaire. L'oie assiste à la cérémonie en tenue verte.`);
+END('e_radio', 'p', 'Radio Matraque',
+`Tout ce que tu dis à la radio sort sur la sono LFI.
+
+Tu dis : « On les nasse à Nation dans cinq minutes. » 40 000 personnes partent à Bastille.
+
+Tu dis : « Didier, t'as encore pris mon yaourt. » 40 000 personnes scandent **« DIDIER ! LE YAOURT ! »**
+
+Tu deviens l'animateur officiel de la manif. France Inter te propose la matinale. Didier n'a jamais rendu le yaourt.`);
+
+END('e_velib', 'm', 'Le Cavalier du Vélib\'',
+`Tu siffles. Le Vélib' sauvage surgit, **saute par-dessus la ligne de CRS** (le Vélib' saute) et tu t'enfuis au galop.
+
+On te voit parfois, au crépuscule, sur les quais de Seine. Les Parisiens t'appellent « le Zorro de la piste cyclable ».
+
+Tu n'as jamais payé l'abonnement. La mairie a renoncé à te poursuivre.`);
+END('e_star', 'm', 'Influenceur·se de la Nasse',
+`Tu lances un live. 1 million de viewers. Tu fais visiter la nasse comme un appartement : « Ici, le coin détente. Là, le coin lacrymo. Belle exposition plein sud. »
+
+Netflix achète les droits. La série **« Nassé·e·s »** fait deux saisons.
+
+La saison 3 est annulée parce que la réforme est passée et que plus personne n'a la force.`);
+END('e_evasion', 'm', 'La Grande Évasion',
+`Kévin arrive avec son plan : un tunnel creusé à la petite cuillère depuis la cave de chez Momo. Il y travaille depuis trois semaines.
+
+Ça débouche pile au milieu de la nasse. 400 personnes s'évadent en rampant.
+
+Le tunnel ressort... **dans la cave d'un commissariat.** Tout le monde est arrêté. Kévin dit que c'était « une étape ».`);
+END('e_cavalerie', 'm', 'La Cavalerie',
+`« YIHAAAAA ! »
+
+Josiane surgit sur le Vélib' sauvage, déambulateur brandi comme une lance. **La ligne de CRS s'ouvre comme la mer Rouge.** 400 personnes s'engouffrent derrière elle.
+
+Josiane ne s'arrête pas. Elle traverse Paris, la Beauce, les Pyrénées. On l'aperçoit en Andalousie. Elle t'envoie des cartes postales.`);
+END('e_1995', 'm', 'Le Secret de 1995',
+`Tu révèles le secret au mégaphone.
+
+Au loin, Jean-Pierre lâche sa pince à merguez. Ginette lâche son Maalox. Ils se rejoignent au milieu de la nasse. **Ils s'embrassent.** Les CRS forment une haie d'honneur avec leurs boucliers.
+
+Le mariage a lieu sur place. Gérard la matraque officie. Buffet : 4 000 merguez. Personne ne sort de la nasse avant 2h du matin, et personne n'en a envie.`);
+
+END('e_thierry', 'c', 'Thierry libéré',
+`Thierry se dresse face à ses anciens collègues. « Les gars... je démissionne. »
+
+Il jette sa casquette ECILOP. Les CRS s'arrêtent. Trois le suivent. Puis dix.
+
+Ils fondent ensemble **une coopérative de vélos à Montreuil**. Thierry fait des tutos Deleuze sur YouTube. Il a plus d'abonnés que ton directeur de mémoire.`);
+END('e_starbucks', 'c', 'Chief Revolution Officer',
+`Tu lances ton latte sur la ligne de CRS. Il atterrit sur le commandant.
+
+Il goûte. « Lait d'avoine ? ...C'est pas mal. »
+
+La vidéo fait le tour du monde. Starbucks te recrute comme **Chief Revolution Officer**. Tu lances la « Révolution Latte », 7,90 €. Bastien est ton stagiaire. Il ne s'en remet pas.`);
+END('e_robin', 'c', 'Robin des Bois de Bastille',
+`Les 48 personnes à qui tu as donné un muffin surgissent de partout. Elles forment un mur humain : **le Mur des Muffins**.
+
+Les CRS refusent de charger des gens qui mangent. C'est dans le règlement, apparemment.
+
+Le Starbucks porte plainte. Le muffin est saisi comme pièce à conviction, puis mangé par le greffier.`);
+END('e_memoire', 'c', 'Soutenance sous les boucliers',
+`Tu sors ton mémoire et tu le soutiens face à la ligne de CRS.
+
+Les CRS forment un jury. Le commandant préside. Gérard est rapporteur. **18/20.** Le commandant note : « Bonne maîtrise du pavé conceptuel. »
+
+Tu as ton master. Ta mère est fière. Elle ne saura jamais où tu l'as soutenu.`);
+END('e_plan', 'c', 'La Paix par accident',
+`Vous faites semblant de partir. Les CRS font semblant de partir aussi.
+
+Personne ne revient. Tout le monde rentre chez soi.
+
+La Préfète (une oie) salue « la manifestation la plus calme de l'histoire ». **Tu as inventé la paix par accident.** Tu reçois une invitation pour le Nobel. Tu n'y vas pas, ça fait trop institutionnel.`);
+
 // Fins universelles
 END('e_cloud', 'all', 'Évaporé·e',
 `Tu as respiré tellement de gaz que **tu es devenu·e un nuage**.
@@ -990,6 +1315,12 @@ const EMOJI = {
   e_ag: '♾️', e_pigeon: '🕊️', e_josiane_war: '🐢', e_chenille: '🐛', e_merguez: '💨', e_requiem: '⛪', e_sacred: '✨',
   e_pipi: '💦', e_gav: '🃏', e_psy: '🛋️',
   e_banquier: '💼', e_prive: '🍮', e_rouen: '📖', e_momo: '🔥', e_duo: '🚌', e_happy: '🧸', e_vador: '🔦',
+  p_midi: '🥫', p_helene: '🎥', p_pigeon: '📻', p_poursuite: '🏃‍♂️',
+  m_soin: '🩹', m_bfm: '🎤', m_velib: '🐎', m_momo: '🫖',
+  c_starbucks: '☕', c_thierry: '🕵️', c_ag: '🗣️',
+  e_gerard_tribun: '🎙️', e_pigeon_cop: '🥖', e_academie: '🗡️', e_radio: '📻',
+  e_velib: '🚲', e_star: '📺', e_evasion: '🥄', e_cavalerie: '🏇', e_1995: '💍',
+  e_thierry: '🚴', e_starbucks: '🥤', e_robin: '🧁', e_memoire: '📜', e_plan: '🕊️',
   e_foucault: '😴', e_disciple: '🎓', e_cloud: '☁️', e_nodignity: '🌴',
 };
 
